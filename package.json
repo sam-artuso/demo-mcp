@@ -8,6 +8,8 @@
     "dev": "nest start --watch",
     "start": "nest start",
     "start:prod": "node dist/src/main.js",
+    "mcp:dev": "tsx watch src/mcp-main.ts",
+    "mcp:start": "node dist/src/mcp-main.js",
     "swagger": "open http://localhost:3000/api",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -23,6 +25,7 @@
   "author": "Sam Artuso <sam@highoctanedev.co.uk>",
   "license": "UNLICENSED",
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.4",
     "@nestjs/common": "^11.1.6",
     "@nestjs/core": "^11.1.6",
     "@nestjs/platform-express": "^11.1.6",

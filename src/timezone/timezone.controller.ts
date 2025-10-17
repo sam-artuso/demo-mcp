@@ -63,7 +63,8 @@ export class TimezoneController {
   @Get(':region/:city')
   @ApiOperation({
     summary: 'Get current time in timezone',
-    description: 'Returns the current date and time in a specific timezone with ISO 8601 formatted timestamps',
+    description:
+      'Returns the current date and time in a specific timezone with ISO 8601 formatted timestamps',
   })
   @ApiParam({
     name: 'region',

@@ -3,7 +3,17 @@ import { ApiProperty } from '@nestjs/swagger';
 export class RegionsResponseDto {
   @ApiProperty({
     description: 'List of available timezone regions (e.g., America, Europe, Asia)',
-    example: ['Africa', 'America', 'Antarctica', 'Asia', 'Atlantic', 'Australia', 'Europe', 'Indian', 'Pacific'],
+    example: [
+      'Africa',
+      'America',
+      'Antarctica',
+      'Asia',
+      'Atlantic',
+      'Australia',
+      'Europe',
+      'Indian',
+      'Pacific',
+    ],
     type: [String],
   })
   regions!: string[];
