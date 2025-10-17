@@ -8,12 +8,6 @@ describe('AppService', () => {
     service = new AppService();
   });
 
-  describe('getHello', () => {
-    it('should return "Hello World!"', () => {
-      expect(service.getHello()).toBe('Hello World!');
-    });
-  });
-
   describe('getHealth', () => {
     it('should return health status', () => {
       const result = service.getHealth();

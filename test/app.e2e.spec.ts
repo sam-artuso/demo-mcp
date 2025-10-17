@@ -35,8 +35,10 @@ describe('AppController (e2e)', () => {
     expect(appService).toBeDefined();
   });
 
-  it('AppService.getHello should return "Hello World!"', () => {
+  it('AppService.getHealth should return health status', () => {
     const appService = app.get(AppService);
-    expect(appService.getHello()).toBe('Hello World!');
+    const result = appService.getHealth();
+    expect(result).toHaveProperty('status', 'ok');
+    expect(result).toHaveProperty('timestamp');
   });
 });
