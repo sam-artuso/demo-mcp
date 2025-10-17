@@ -153,12 +153,12 @@ Interactive Swagger/OpenAPI documentation is available at [http://localhost:3000
 │         Timezone MCP Server             │
 ├─────────────────────────────────────────┤
 │                                         │
-│  REST API (Port 3000)    MCP (stdio)   │
+│  REST API (Port 3000)    MCP (stdio)    │
 │       ↓                       ↓         │
-│  ┌──────────┐          ┌──────────┐    │
-│  │  NestJS  │          │   MCP    │    │
-│  │   HTTP   │          │  Server  │    │
-│  └────┬─────┘          └────┬─────┘    │
+│  ┌──────────┐          ┌──────────┐     │
+│  │  NestJS  │          │   MCP    │     │
+│  │   HTTP   │          │  Server  │     │
+│  └────┬─────┘          └────┬─────┘     │
 │       │                     │           │
 │       └──────────┬──────────┘           │
 │                  ↓                      │
