@@ -1,0 +1,57 @@
+# Dependencies (will be installed during build)
+node_modules/
+
+# Build output (will be generated during build)
+dist/
+
+# Test and coverage files
+test/
+coverage/
+*.spec.ts
+*.e2e.spec.ts
+vitest.config.mts
+
+# Development files
+.git/
+.github/
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Documentation
+README.md
+DEPLOYMENT.md
+*.md
+
+# CI/CD
+.gitlab-ci.yml
+.travis.yml
+cloudbuild.yaml
+
+# Logs
+logs/
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.prettierrc
+.prettierignore
+eslint.config.mjs
+
+# MCP config (local development)
+mcp-config.json
+
+# Other
+.cache/
+*.tmp
+.claude/

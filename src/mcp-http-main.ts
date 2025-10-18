@@ -22,7 +22,7 @@ import { SSEServerTransport } from '@modelcontextprotocol/sdk/server/sse.js';
  *   URL: http://localhost:3001/sse
  */
 
-const PORT = 3001;
+const PORT = parseInt(process.env.PORT || '3001', 10);
 const app = express();
 
 // Enable JSON body parsing
@@ -79,19 +79,22 @@ app.get('/health', (req, res) => {
 
 // Root endpoint with instructions
 app.get('/', (req, res) => {
+  // Cloud Run always uses HTTPS externally, even if internal protocol is HTTP
+  const protocol = req.get('x-forwarded-proto') || req.protocol;
+  const baseUrl = protocol + '://' + req.get('host');
   res.json({
     name: 'Timezone MCP Server (HTTP)',
     version: '1.0.0',
     transport: 'SSE (Server-Sent Events)',
     endpoints: {
-      sse: `http://localhost:${PORT}/sse`,
-      messages: `http://localhost:${PORT}/messages`,
-      health: `http://localhost:${PORT}/health`,
+      sse: `${baseUrl}/sse`,
+      messages: `${baseUrl}/messages`,
+      health: `${baseUrl}/health`,
     },
     usage: {
       claudeDesktop: {
         instructions: 'Settings > Connectors > Add Custom Connector',
-        url: `http://localhost:${PORT}/sse`,
+        url: `${baseUrl}/sse`,
       },
       tools: [
         'get_regions - Get all timezone regions',
