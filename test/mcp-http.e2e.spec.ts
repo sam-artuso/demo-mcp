@@ -138,7 +138,6 @@ describe('MCP HTTP Server (e2e)', () => {
       expect(response.status).toBe(200);
       const data = await response.json();
 
-
       expect(data.jsonrpc).toBe('2.0');
       expect(data.id).toBe(1);
       expect(data.result).toBeDefined();
@@ -177,7 +176,6 @@ describe('MCP HTTP Server (e2e)', () => {
 
       expect(response.status).toBe(200);
       const data = await response.json();
-
 
       expect(data.jsonrpc).toBe('2.0');
       expect(data.id).toBe(2);
@@ -218,7 +216,6 @@ describe('MCP HTTP Server (e2e)', () => {
       expect(response.status).toBe(200);
       const data = await response.json();
 
-
       const content = JSON.parse(data.result.content[0].text);
       expect(content.region).toBe('America');
       expect(content.cities).toBeDefined();
@@ -251,7 +248,6 @@ describe('MCP HTTP Server (e2e)', () => {
       expect(response.status).toBe(200);
       const data = await response.json();
 
-
       const content = JSON.parse(data.result.content[0].text);
       expect(content.timezone).toBe('America/New_York');
       expect(content.datetime_local).toBeDefined();
@@ -260,7 +256,9 @@ describe('MCP HTTP Server (e2e)', () => {
       expect(content.timestamp).toBeDefined();
 
       // Validate ISO 8601 formats
-      expect(content.datetime_local).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/);
+      expect(content.datetime_local).toMatch(
+        /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/,
+      );
       expect(content.datetime_utc).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
       expect(content.timezone_offset).toMatch(/^[+-]\d{2}:\d{2}$/);
     });
@@ -312,7 +310,6 @@ describe('MCP HTTP Server (e2e)', () => {
       expect(response.status).toBe(200);
       const data = await response.json();
 
-
       const content = JSON.parse(data.result.content[0].text);
       expect(content.error).toBeDefined();
       expect(content.error).toContain('Unknown tool');
@@ -342,7 +339,6 @@ describe('MCP HTTP Server (e2e)', () => {
 
       expect(response.status).toBe(200);
       const data = await response.json();
-
 
       const content = JSON.parse(data.result.content[0].text);
       expect(content.error).toBeDefined();

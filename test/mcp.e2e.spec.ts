@@ -161,7 +161,9 @@ describe('MCP Server (e2e)', () => {
         expect(result.timestamp).toBeDefined();
 
         // Validate ISO 8601 formats
-        expect(result.datetime_local).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/);
+        expect(result.datetime_local).toMatch(
+          /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/,
+        );
         expect(result.datetime_utc).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
         expect(result.timezone_offset).toMatch(/^[+-]\d{2}:\d{2}$/);
       });
