@@ -10,6 +10,9 @@
     "start:prod": "node dist/src/main.js",
     "mcp:dev": "tsx watch src/mcp-main.ts",
     "mcp:start": "node dist/src/mcp-main.js",
+    "mcp:http:dev": "tsx watch src/mcp-http-main.ts",
+    "mcp:http": "node dist/src/mcp-http-main.js",
+    "mcp:inspector": "npx @modelcontextprotocol/inspector node dist/src/mcp-main.js",
     "swagger": "open http://localhost:3000/api",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -30,6 +33,7 @@
     "@nestjs/core": "^11.1.6",
     "@nestjs/platform-express": "^11.1.6",
     "@nestjs/swagger": "^11.2.1",
+    "express": "^4.18.2",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2"
   },

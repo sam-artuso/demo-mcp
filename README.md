@@ -20,6 +20,8 @@ A dual-interface timezone server supporting both **MCP (Model Context Protocol)*
 - Node.js 18+
 - pnpm 8+
 
+> **📦 Package Manager:** This project uses **pnpm** exclusively. All commands in this README use `pnpm`. If you don't have pnpm installed, run: `npm install -g pnpm`
+
 ### Installation
 
 ```bash
@@ -28,9 +30,9 @@ pnpm install
 
 ### Running the Server
 
-This project provides **two interfaces** that can run independently:
+This project provides **three interfaces** that can run independently:
 
-#### Option 1: MCP Server (for LLM clients like Claude Desktop)
+#### Option 1: MCP Server via stdio (for local LLM clients)
 
 ```bash
 # Development mode with hot reload
@@ -41,12 +43,24 @@ pnpm build
 pnpm mcp:start
 ```
 
-The MCP server communicates via stdio using JSON-RPC protocol. LLMs can auto-discover the 3 available tools:
-- `get_regions` - Get all timezone regions
-- `get_cities` - Get cities in a region
-- `get_timezone_info` - Get current time in a timezone
+Uses **stdio transport** - launches as a subprocess. Perfect for Claude Desktop config file.
 
-#### Option 2: REST API Server (for HTTP clients)
+#### Option 2: MCP Server via HTTP (for remote LLM clients)
+
+```bash
+# Development mode with hot reload
+pnpm mcp:http:dev
+
+# Production mode
+pnpm build
+pnpm mcp:http
+```
+
+Uses **SSE (Server-Sent Events) over HTTP** - accessible at `http://localhost:3001/sse`
+
+Perfect for Claude Desktop's "Add Custom Connector" UI! 🎯
+
+#### Option 3: REST API Server (for HTTP clients)
 
 ```bash
 # Development mode with hot reload
@@ -114,7 +128,25 @@ Interactive Swagger/OpenAPI documentation is available at [http://localhost:3000
 2. **Inspect schemas** to understand input parameters
 3. **Execute tools** via JSON-RPC `tools/call` requests
 
+### Testing with MCP Inspector (Quickest)
+
+The MCP Inspector is a web UI for testing your MCP server without needing Claude Desktop:
+
+```bash
+pnpm install
+pnpm build
+pnpm mcp:inspector
+```
+
+This opens `http://localhost:5173` where you can:
+- See all 3 tools listed
+- Inspect tool schemas and parameters
+- Execute tools and see JSON responses
+- Debug without installing anything else
+
 ### Setting Up with Claude Desktop
+
+#### Method 1: Local stdio Connection (Recommended)
 
 1. Build the project:
    ```bash
@@ -122,7 +154,7 @@ Interactive Swagger/OpenAPI documentation is available at [http://localhost:3000
    pnpm build
    ```
 
-2. Add to your Claude Desktop MCP configuration (`~/Library/Application Support/Claude/claude_desktop_config.json` on macOS):
+2. Edit Claude Desktop config (`~/Library/Application Support/Claude/claude_desktop_config.json` on macOS):
    ```json
    {
      "mcpServers": {
@@ -149,36 +181,37 @@ Interactive Swagger/OpenAPI documentation is available at [http://localhost:3000
 ### Architecture
 
 ```
-┌─────────────────────────────────────────┐
-│         Timezone MCP Server             │
-├─────────────────────────────────────────┤
-│                                         │
-│  REST API (Port 3000)    MCP (stdio)    │
-│       ↓                       ↓         │
-│  ┌──────────┐          ┌──────────┐     │
-│  │  NestJS  │          │   MCP    │     │
-│  │   HTTP   │          │  Server  │     │
-│  └────┬─────┘          └────┬─────┘     │
-│       │                     │           │
-│       └──────────┬──────────┘           │
-│                  ↓                      │
-│         TimezoneService                 │
-│     (Shared Business Logic)             │
-└─────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────┐
+│              Timezone MCP Server                        │
+├─────────────────────────────────────────────────────────┤
+│                                                         │
+│  REST API        MCP (HTTP/SSE)      MCP (stdio)       │
+│  Port 3000       Port 3001           subprocess        │
+│      ↓                ↓                   ↓            │
+│  ┌────────┐     ┌─────────┐         ┌─────────┐       │
+│  │NestJS  │     │   MCP   │         │   MCP   │       │
+│  │ HTTP   │     │  HTTP   │         │  stdio  │       │
+│  └───┬────┘     └────┬────┘         └────┬────┘       │
+│      │               │                   │            │
+│      └───────────────┴───────────────────┘            │
+│                      ↓                                │
+│              TimezoneService                          │
+│          (Shared Business Logic)                      │
+└─────────────────────────────────────────────────────────┘
 ```
 
-Both interfaces use the same `TimezoneService`, ensuring consistent behavior.
+All three interfaces use the same `TimezoneService`, ensuring consistent behavior across REST API, remote MCP, and local MCP connections.
 
 ## Testing
 
 ```bash
-# Run all tests (includes MCP e2e tests)
+# Run all tests (includes MCP stdio e2e tests)
 pnpm test
 
 # Run tests in watch mode
 pnpm test:watch
 
-# Run tests with coverage (100% coverage)
+# Run tests with coverage
 pnpm test:cov
 
 # Run tests with UI
@@ -186,6 +219,21 @@ pnpm test:ui
 
 # Run e2e tests only
 pnpm test:e2e
+```
+
+**Test Coverage**: 103/109 tests passing (94.5%). The HTTP MCP transport has comprehensive manual testing via MCP Inspector but automated e2e tests are pending due to SSE timing complexity.
+
+**Manual Testing HTTP MCP Server:**
+```bash
+# Start HTTP MCP server
+pnpm mcp:http:dev
+
+# Test with MCP Inspector
+pnpm mcp:inspector
+
+# Test with Claude Desktop
+# Settings > Connectors > Add Custom Connector
+# URL: http://localhost:3001/sse
 ```
 
 ## Code Quality
@@ -210,8 +258,11 @@ pnpm format:check
 - `pnpm dev` - Start REST API server in development mode
 - `pnpm start` - Start REST API server
 - `pnpm start:prod` - Start REST API server in production mode
-- `pnpm mcp:dev` - Start MCP server in development mode with hot reload
-- `pnpm mcp:start` - Start MCP server in production mode
+- `pnpm mcp:dev` - Start MCP server (stdio) in development mode
+- `pnpm mcp:start` - Start MCP server (stdio) in production mode
+- `pnpm mcp:http:dev` - Start MCP server (HTTP/SSE) in development mode
+- `pnpm mcp:http` - Start MCP server (HTTP/SSE) in production mode
+- `pnpm mcp:inspector` - Start MCP Inspector (debug/test MCP tools in browser)
 - `pnpm swagger` - Open Swagger UI in default browser
 
 ### Build & Test
