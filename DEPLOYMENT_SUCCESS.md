@@ -61,8 +61,8 @@ This will automatically:
 View logs and metrics:
 
 ```bash
-# Stream live logs
-gcloud run services logs tail mcp-timezone-server --region europe-west2
+# Stream live logs (real-time tailing)
+gcloud beta logging tail "resource.type=cloud_run_revision AND resource.labels.service_name=mcp-timezone-server" --project=highoctanedev-default
 
 # View in Console
 https://console.cloud.google.com/run/detail/europe-west2/mcp-timezone-server?project=highoctanedev-default

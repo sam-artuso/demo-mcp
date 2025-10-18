@@ -17,10 +17,12 @@ A dual-interface timezone server supporting both **MCP (Model Context Protocol)*
 
 ### Prerequisites
 
-- Node.js 18+
-- pnpm 8+
+- Node.js 22.20.0+ (LTS recommended)
+- pnpm 10.13.1 (managed via Corepack)
 
-> **📦 Package Manager:** This project uses **pnpm** exclusively. All commands in this README use `pnpm`. If you don't have pnpm installed, run: `npm install -g pnpm`
+> **📦 Package Manager:** This project uses **pnpm** exclusively via **Corepack** (built into Node.js). The exact pnpm version is enforced by the `packageManager` field in package.json. After installing Node.js, run `corepack enable` to activate pnpm support.
+>
+> **🔧 Version Management:** This project uses **fnm** (Fast Node Manager) or **nvm** to manage Node.js versions. The `.node-version` file will automatically switch to the correct Node.js version when you `cd` into the project directory (if you have fnm/nvm shell integration enabled).
 
 ### Installation
 

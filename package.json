@@ -3,6 +3,10 @@
   "version": "1.0.0",
   "description": "Modern NestJS TypeScript starter with Vitest, ESLint, and Prettier",
   "main": "dist/main.js",
+  "engines": {
+    "node": ">=22",
+    "pnpm": ">=10"
+  },
   "scripts": {
     "build": "nest build",
     "dev": "nest start --watch",
@@ -22,7 +26,8 @@
     "lint": "eslint \"{src,test}/**/*.ts\"",
     "lint:fix": "eslint \"{src,test}/**/*.ts\" --fix",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
-    "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\""
+    "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\"",
+    "clean": "rm -rf node_modules dist coverage *.log .cache *.tmp"
   },
   "keywords": [],
   "author": "Sam Artuso <sam@highoctanedev.co.uk>",
@@ -51,6 +56,7 @@
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.4",
     "prettier": "^3.6.2",
+    "tsx": "^4.20.6",
     "typescript": "^5.9.3",
     "vitest": "^3.2.4"
   },

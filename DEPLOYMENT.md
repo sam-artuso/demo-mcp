@@ -236,55 +236,48 @@ gcloud run services update mcp-timezone-server \
 
 ### View Logs
 
+#### Real-time Log Tailing (Recommended)
+
+Stream logs as they happen using the beta logging tail command:
+
 ```bash
-# REAL-TIME TAILING (recommended) - Stream logs as they happen
-gcloud beta run services logs tail mcp-timezone-server \
-  --region europe-west2
+# Tail all Cloud Run logs in real-time
+gcloud beta logging tail "resource.type=cloud_run_revision AND resource.labels.service_name=mcp-timezone-server" --project=highoctanedev-default
 
-# Alternative: Tail with alpha logging (requires grpcio Python package)
-CLOUDSDK_PYTHON_SITEPACKAGES=1 \
-gcloud alpha logging tail "resource.type=cloud_run_revision AND resource.labels.service_name=mcp-timezone-server" \
-  --format="table(timestamp,severity,textPayload)"
+# Tail only ERROR severity and above
+gcloud beta logging tail "resource.type=cloud_run_revision AND resource.labels.service_name=mcp-timezone-server AND severity>=ERROR" --project=highoctanedev-default
 
+# Tail with custom format (simpler output)
+gcloud beta logging tail "resource.type=cloud_run_revision AND resource.labels.service_name=mcp-timezone-server" --format="value(timestamp,severity,textPayload)" --project=highoctanedev-default
+```
+
+**Note**: Requires beta components. Install if needed:
+```bash
+gcloud components install beta
+```
+
+#### View Historical Logs (Non-streaming)
+
+For viewing past logs without real-time streaming:
+
+```bash
 # View recent logs (default: last 24 hours)
-gcloud run services logs read mcp-timezone-server \
-  --region europe-west2 \
-  --limit 50
-
-# View logs from the last hour
-gcloud run services logs read mcp-timezone-server \
-  --region europe-west2 \
-  --limit 100 \
-  --freshness=1h
-
-# Filter for errors only
-gcloud run services logs read mcp-timezone-server \
-  --region europe-west2 \
-  --limit 100 \
-  --log-filter="severity>=ERROR"
-
-# Use gcloud logging read for more control
 gcloud logging read "resource.type=cloud_run_revision AND resource.labels.service_name=mcp-timezone-server" \
   --limit=50 \
   --format="table(timestamp,severity,textPayload)" \
-  --freshness=1h
+  --project=highoctanedev-default
 
-# Watch logs continuously (poll every 5 seconds) - fallback if beta not available
-watch -n 5 'gcloud run services logs read mcp-timezone-server --region europe-west2 --limit 10'
+# View logs from the last hour
+gcloud logging read "resource.type=cloud_run_revision AND resource.labels.service_name=mcp-timezone-server" \
+  --limit=100 \
+  --freshness=1h \
+  --project=highoctanedev-default
+
+# Filter for errors only
+gcloud logging read "resource.type=cloud_run_revision AND resource.labels.service_name=mcp-timezone-server AND severity>=ERROR" \
+  --limit=100 \
+  --project=highoctanedev-default
 ```
-
-**Note**: The `beta` and `alpha` tail commands require additional components:
-
-```bash
-# Install beta components (may require sudo/admin access)
-gcloud components install beta
-
-# For alpha logging tail, you also need grpcio Python package:
-pip3 install grpcio
-export CLOUDSDK_PYTHON_SITEPACKAGES=1
-```
-
-If you don't have permissions to install beta components or prefer a simpler solution, use the `watch` command approach above, which works with the standard gcloud CLI.
 
 ### View Metrics
 
