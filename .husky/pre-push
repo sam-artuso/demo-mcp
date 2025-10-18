@@ -1,0 +1,28 @@
+#!/bin/sh
+
+echo "🔍 Running pre-push checks..."
+
+# Run fast checks in parallel (typecheck, lint, format)
+echo "⚡ Running parallel checks (typecheck, lint, format)..."
+pnpm typecheck & P1=$!
+pnpm lint & P2=$!
+pnpm format:check & P3=$!
+
+# Wait for all parallel checks and fail if any failed
+wait $P1 || exit 1
+wait $P2 || exit 1
+wait $P3 || exit 1
+
+echo "✅ Parallel checks passed"
+
+# Run test suite with 100% coverage enforcement
+echo "🧪 Running tests with coverage (100% threshold)..."
+pnpm test:cov -- --coverage.thresholds.lines=100 --coverage.thresholds.branches=100 --coverage.thresholds.statements=100 || exit 1
+
+echo "✅ Tests and coverage passed"
+
+# Run security audit (critical vulnerabilities only)
+echo "🔒 Running security audit (critical only)..."
+pnpm audit --audit-level=critical || exit 1
+
+echo "✅ All pre-push checks passed!"

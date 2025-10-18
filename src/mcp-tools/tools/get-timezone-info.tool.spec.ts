@@ -41,21 +41,21 @@ describe('GetTimezoneInfoTool', () => {
     })
 
     it('should throw error when region parameter is missing', async () => {
-      await expect(
-        tool.execute({ region: '', city: 'London' }),
-      ).rejects.toThrow('Region and city parameters are required')
+      await expect(tool.execute({ region: '', city: 'London' })).rejects.toThrow(
+        'Region and city parameters are required',
+      )
     })
 
     it('should throw error when city parameter is missing', async () => {
-      await expect(
-        tool.execute({ region: 'Europe', city: '' }),
-      ).rejects.toThrow('Region and city parameters are required')
+      await expect(tool.execute({ region: 'Europe', city: '' })).rejects.toThrow(
+        'Region and city parameters are required',
+      )
     })
 
     it('should throw error for invalid timezone', async () => {
-      await expect(
-        tool.execute({ region: 'Invalid', city: 'City' }),
-      ).rejects.toThrow('Invalid timezone')
+      await expect(tool.execute({ region: 'Invalid', city: 'City' })).rejects.toThrow(
+        'Invalid timezone',
+      )
     })
 
     it('should call timezoneService.getTimeInTimezone with correct parameter', async () => {

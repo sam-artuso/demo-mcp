@@ -42,15 +42,11 @@ describe('GetCitiesTool', () => {
     })
 
     it('should throw error when region parameter is missing', async () => {
-      await expect(tool.execute({ region: '' })).rejects.toThrow(
-        'Region parameter is required',
-      )
+      await expect(tool.execute({ region: '' })).rejects.toThrow('Region parameter is required')
     })
 
     it('should throw error for invalid region', async () => {
-      await expect(tool.execute({ region: 'InvalidRegion' })).rejects.toThrow(
-        'Invalid region',
-      )
+      await expect(tool.execute({ region: 'InvalidRegion' })).rejects.toThrow('Invalid region')
     })
 
     it('should call timezoneService.getCitiesInRegion with correct parameter', async () => {
