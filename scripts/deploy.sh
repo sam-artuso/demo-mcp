@@ -85,6 +85,12 @@ fi
 
 echo -e "${GREEN}✓ Service deployed successfully!${NC}"
 echo ""
+
+# Save the production URL to file for easy reference
+echo "$SERVICE_URL" > "$DEPLOY_PROJECT_ROOT/latest-prod-url.txt"
+echo -e "${GREEN}✓ Production URL saved to latest-prod-url.txt${NC}"
+echo ""
+
 echo "=================================="
 echo -e "${GREEN}🎉 Deployment Complete!${NC}"
 echo "=================================="
