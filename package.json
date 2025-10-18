@@ -9,6 +9,7 @@
   },
   "scripts": {
     "build": "nest build",
+    "typecheck": "tsc --noEmit",
     "dev": "nest start --watch",
     "start": "nest start",
     "start:prod": "node dist/src/main.js",

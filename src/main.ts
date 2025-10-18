@@ -8,7 +8,7 @@ async function bootstrap() {
 
   if (isStdioMode) {
     // STDIO mode: no HTTP server, no logging to stdout
-    const app = await NestFactory.createApplicationContext(AppModule, {
+    await NestFactory.createApplicationContext(AppModule, {
       logger: false, // Disable all logging to keep stdout clean for JSON-RPC
     })
 
@@ -24,6 +24,7 @@ async function bootstrap() {
     const port = parseInt(process.env.PORT || '3000', 10)
 
     // Swagger/OpenAPI configuration
+    // Use relative URL for server - works in both local and production without hardcoding
     const config = new DocumentBuilder()
       .setTitle('Timezone MCP Server API')
       .setDescription(
@@ -32,7 +33,8 @@ async function bootstrap() {
           'Also includes MCP (Model Context Protocol) endpoint at /mcp for AI tools integration.',
       )
       .setVersion('1.0')
-      .addServer(`http://localhost:${port}`, 'Local development server')
+      // Empty string = relative to current domain (works locally and in production)
+      .addServer('', 'Current server')
       .addTag('health', 'Health check endpoints')
       .addTag('timezones', 'Timezone information endpoints')
       .build()
