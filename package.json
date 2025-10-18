@@ -12,6 +12,8 @@
     "dev": "nest start --watch",
     "start": "nest start",
     "start:prod": "node dist/src/main.js",
+    "mcp-inspector:http": "npx @modelcontextprotocol/inspector --transport http --server-url http://localhost:3000/mcp",
+    "mcp-inspector:stdio": "npx @modelcontextprotocol/inspector -e MCP_TRANSPORT=stdio --transport stdio pnpm --silent start",
     "swagger": "open http://localhost:3000/api",
     "test": "vitest run",
     "test:watch": "vitest",

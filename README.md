@@ -254,6 +254,14 @@ pnpm format
 pnpm format:check
 ```
 
+## Documentation
+
+Additional guides and documentation are available in the [`docs/`](docs/) directory:
+
+- **[Local Testing Guide](docs/LOCAL_TESTING.md)** - Step-by-step instructions for testing with MCP Inspector
+- **[Deployment Guide](docs/DEPLOYMENT.md)** - Deploy to Google Cloud Run
+- **[Deployment Success Guide](docs/DEPLOYMENT_SUCCESS.md)** - Post-deployment verification
+
 ## Scripts Reference
 
 ### Server Scripts

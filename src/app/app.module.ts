@@ -16,7 +16,10 @@ import { McpToolsModule } from '../mcp-tools/mcp-tools.module'
       capabilities: {
         tools: {},
       },
-      transport: [McpTransportType.STREAMABLE_HTTP],
+      transport:
+        process.env.MCP_TRANSPORT === 'stdio'
+          ? McpTransportType.STDIO
+          : McpTransportType.STREAMABLE_HTTP,
       mcpEndpoint: '/mcp',
       streamableHttp: {
         enableJsonResponse: false,
