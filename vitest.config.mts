@@ -13,6 +13,9 @@ export default defineConfig({
         '**/*.spec.ts',
         '**/*.test.ts',
         '**/test/**',
+        '**/*.config.{js,ts,mjs,mts}',
+        'eslint.config.mjs',
+        'src/main.ts', // Entry point - actual logic is tested via main.test-helper.ts
       ],
     },
   },

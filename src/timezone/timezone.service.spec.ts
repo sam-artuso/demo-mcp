@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { TimezoneService } from './timezone.service'
 
 describe('TimezoneService', () => {
@@ -144,6 +144,42 @@ describe('TimezoneService', () => {
 
       // Local times should be different for different timezones
       expect(nyTime.datetime_local).not.toBe(tokyoTime.datetime_local)
+    })
+
+    it('should use fallback offset when timeZoneName is not available', () => {
+      // Spy on Intl.DateTimeFormat to simulate missing timeZoneName
+      const originalDateTimeFormat = Intl.DateTimeFormat
+
+      // Create a mock that returns formatToParts without timeZoneName on second call
+      let callCount = 0
+      const mockDateTimeFormat = vi.fn().mockImplementation((locale: string, options: any) => {
+        callCount++
+        if (callCount === 2 && options?.timeZoneName === 'longOffset') {
+          // Second call (offset formatter) - return parts without timeZoneName
+          return {
+            formatToParts: () => [
+              { type: 'month', value: '10' },
+              { type: 'literal', value: '/' },
+              { type: 'day', value: '18' },
+              { type: 'literal', value: '/' },
+              { type: 'year', value: '2025' },
+              // No timeZoneName part
+            ],
+          }
+        }
+        // First call (local formatter) - use real implementation
+        return new originalDateTimeFormat(locale, options)
+      })
+
+      globalThis.Intl.DateTimeFormat = mockDateTimeFormat as any
+
+      const result = service.getTimeInTimezone('America/New_York')
+
+      // Should fall back to +00:00 when offsetPart is undefined
+      expect(result.timezone_offset).toBe('+00:00')
+
+      // Restore original
+      globalThis.Intl.DateTimeFormat = originalDateTimeFormat
     })
   })
 })
