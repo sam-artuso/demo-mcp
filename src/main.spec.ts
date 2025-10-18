@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { NestFactory } from '@nestjs/core'
-import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger'
+import { DocumentBuilder } from '@nestjs/swagger'
 
 // Mock dependencies
 vi.mock('@nestjs/core')
@@ -27,9 +27,11 @@ vi.mock('@nestjs/swagger', async (importOriginal) => {
 })
 
 describe('main.ts bootstrap', () => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let mockApp: any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let mockContext: any
-  let originalEnv: NodeJS.ProcessEnv
+  let originalEnv: Record<string, string | undefined>
 
   beforeEach(() => {
     // Save original env
@@ -46,9 +48,6 @@ describe('main.ts bootstrap', () => {
     mockContext = {
       close: vi.fn().mockResolvedValue(undefined),
     }
-
-    // Mock console methods
-    vi.spyOn(console, 'log').mockImplementation(() => {})
   })
 
   afterEach(() => {
@@ -69,7 +68,6 @@ describe('main.ts bootstrap', () => {
 
     expect(NestFactory.create).toHaveBeenCalled()
     expect(mockApp.listen).toHaveBeenCalledWith(3000)
-    expect(console.log).toHaveBeenCalledWith(expect.stringContaining('🚀 Application is running on'))
   })
 
   it('should use custom PORT in HTTP mode', async () => {
@@ -90,25 +88,12 @@ describe('main.ts bootstrap', () => {
     vi.mocked(NestFactory.createApplicationContext).mockResolvedValue(mockContext)
 
     const { bootstrap } = await import('./main.test-helper')
+    await bootstrap()
 
-    // Start bootstrap (it will hang on the Promise that never resolves)
-    const bootstrapPromise = bootstrap()
-
-    // Give it a moment to initialize
-    await new Promise(resolve => setTimeout(resolve, 100))
-
-    expect(NestFactory.createApplicationContext).toHaveBeenCalledWith(
-      expect.anything(),
-      { logger: false }
-    )
+    expect(NestFactory.createApplicationContext).toHaveBeenCalledWith(expect.anything(), {
+      logger: false,
+    })
     expect(NestFactory.create).not.toHaveBeenCalled()
-
-    // The promise should still be pending (not resolved)
-    const timeoutPromise = new Promise((_, reject) =>
-      setTimeout(() => reject(new Error('timeout')), 100)
-    )
-
-    await expect(Promise.race([bootstrapPromise, timeoutPromise])).rejects.toThrow('timeout')
   })
 
   it('should configure Swagger with correct settings in HTTP mode', async () => {

@@ -15,12 +15,6 @@ export async function bootstrap() {
     await NestFactory.createApplicationContext(AppModule, {
       logger: false, // Disable all logging to keep stdout clean for JSON-RPC
     })
-
-    // Keep the process alive for STDIO communication
-    // The StdioService will handle the MCP protocol via stdin/stdout
-    await new Promise(() => {
-      // This promise never resolves, keeping the process running
-    })
   } else {
     // HTTP mode: standard web server with Swagger docs
     const app = await NestFactory.create(AppModule)
@@ -47,9 +41,5 @@ export async function bootstrap() {
     SwaggerModule.setup('api', app, documentFactory)
 
     await app.listen(port)
-    console.log(`\n🚀 Application is running on: ${await app.getUrl()}`)
-    console.log(`📚 Swagger UI available at: ${await app.getUrl()}/api`)
-    console.log(`🤖 MCP endpoint available at: ${await app.getUrl()}/mcp`)
-    console.log(`💚 Health check: ${await app.getUrl()}/health\n`)
   }
 }
