@@ -19,7 +19,7 @@ Your MCP Timezone Server has been successfully deployed to Google Cloud Run!
 
 ## Endpoints
 
-- **SSE Endpoint** (for Claude Desktop): https://mcp-timezone-server-3merqrrryq-nw.a.run.app/sse
+- **MCP Endpoint** (for Claude Desktop): https://mcp-timezone-server-3merqrrryq-nw.a.run.app/mcp
 - **Health Check**: https://mcp-timezone-server-3merqrrryq-nw.a.run.app/health
 - **Service Info**: https://mcp-timezone-server-3merqrrryq-nw.a.run.app/
 
@@ -27,7 +27,7 @@ Your MCP Timezone Server has been successfully deployed to Google Cloud Run!
 
 1. Open Claude Desktop
 2. Go to: **Settings** → **Connectors** → **Add Custom Connector**
-3. Enter this URL: `https://mcp-timezone-server-3merqrrryq-nw.a.run.app/sse`
+3. Enter this URL: `https://mcp-timezone-server-3merqrrryq-nw.a.run.app/mcp`
 4. Save and test
 
 ## Available Tools

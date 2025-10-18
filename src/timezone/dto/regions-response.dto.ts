@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty } from '@nestjs/swagger'
 
 export class RegionsResponseDto {
   @ApiProperty({
@@ -16,12 +16,12 @@ export class RegionsResponseDto {
     ],
     type: [String],
   })
-  regions!: string[];
+  regions!: string[]
 
   @ApiProperty({
     description: 'Total number of regions',
     example: 15,
     type: Number,
   })
-  count!: number;
+  count!: number
 }

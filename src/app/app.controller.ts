@@ -1,7 +1,7 @@
-import { Controller, Get } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
-import { AppService } from './app.service';
-import { HealthResponseDto } from './dto/health-response.dto';
+import { Controller, Get } from '@nestjs/common'
+import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger'
+import { AppService } from './app.service'
+import { HealthResponseDto } from './dto/health-response.dto'
 
 @ApiTags('health')
 @Controller()
@@ -19,6 +19,6 @@ export class AppController {
     type: HealthResponseDto,
   })
   getHealth(): HealthResponseDto {
-    return this.appService.getHealth();
+    return this.appService.getHealth()
   }
 }

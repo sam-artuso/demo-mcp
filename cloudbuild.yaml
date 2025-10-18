@@ -56,7 +56,7 @@ steps:
       - '--min-instances'
       - '0'
       - '--max-instances'
-      - '10'
+      - '1'
       - '--timeout'
       - '300'
 

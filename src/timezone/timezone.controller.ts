@@ -1,9 +1,9 @@
-import { Controller, Get, Param, BadRequestException } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiParam } from '@nestjs/swagger';
-import { TimezoneService } from './timezone.service';
-import { RegionsResponseDto } from './dto/regions-response.dto';
-import { CitiesResponseDto } from './dto/cities-response.dto';
-import { TimezoneResponseDto } from './dto/timezone-response.dto';
+import { Controller, Get, Param, BadRequestException } from '@nestjs/common'
+import { ApiTags, ApiOperation, ApiResponse, ApiParam } from '@nestjs/swagger'
+import { TimezoneService } from './timezone.service'
+import { RegionsResponseDto } from './dto/regions-response.dto'
+import { CitiesResponseDto } from './dto/cities-response.dto'
+import { TimezoneResponseDto } from './dto/timezone-response.dto'
 
 @ApiTags('timezones')
 @Controller('timezones')
@@ -21,11 +21,11 @@ export class TimezoneController {
     type: RegionsResponseDto,
   })
   getRegions(): RegionsResponseDto {
-    const regions = this.timezoneService.getRegions();
+    const regions = this.timezoneService.getRegions()
     return {
       regions,
       count: regions.length,
-    };
+    }
   }
 
   @Get('regions/:region/cities')
@@ -49,14 +49,14 @@ export class TimezoneController {
   })
   getCitiesInRegion(@Param('region') region: string): CitiesResponseDto {
     try {
-      const cities = this.timezoneService.getCitiesInRegion(region);
+      const cities = this.timezoneService.getCitiesInRegion(region)
       return {
         region,
         cities,
         count: cities.length,
-      };
+      }
     } catch (error) {
-      throw new BadRequestException(error.message);
+      throw new BadRequestException(error.message)
     }
   }
 
@@ -89,11 +89,11 @@ export class TimezoneController {
     @Param('region') region: string,
     @Param('city') city: string,
   ): TimezoneResponseDto {
-    const timezone = `${region}/${city}`;
+    const timezone = `${region}/${city}`
     try {
-      return this.timezoneService.getTimeInTimezone(timezone);
+      return this.timezoneService.getTimeInTimezone(timezone)
     } catch (error) {
-      throw new BadRequestException(error.message);
+      throw new BadRequestException(error.message)
     }
   }
 }

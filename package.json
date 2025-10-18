@@ -12,11 +12,6 @@
     "dev": "nest start --watch",
     "start": "nest start",
     "start:prod": "node dist/src/main.js",
-    "mcp:dev": "tsx watch src/mcp-main.ts",
-    "mcp:start": "node dist/src/mcp-main.js",
-    "mcp:http:dev": "tsx watch src/mcp-http-main.ts",
-    "mcp:http": "node dist/src/mcp-http-main.js",
-    "mcp:inspector": "npx @modelcontextprotocol/inspector node dist/src/mcp-main.js",
     "swagger": "open http://localhost:3000/api",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -27,7 +22,8 @@
     "lint:fix": "eslint \"{src,test}/**/*.ts\" --fix",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\"",
-    "clean": "rm -rf node_modules dist coverage *.log .cache *.tmp"
+    "clean": "rm -rf node_modules dist coverage *.log .cache *.tmp",
+    "deploy": "./scripts/deploy.sh"
   },
   "keywords": [],
   "author": "Sam Artuso <sam@highoctanedev.co.uk>",
@@ -38,9 +34,11 @@
     "@nestjs/core": "^11.1.6",
     "@nestjs/platform-express": "^11.1.6",
     "@nestjs/swagger": "^11.2.1",
+    "@rekog/mcp-nest": "^1.8.4",
     "express": "^4.18.2",
     "reflect-metadata": "^0.2.2",
-    "rxjs": "^7.8.2"
+    "rxjs": "^7.8.2",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
     "@eslint/js": "^9.37.0",

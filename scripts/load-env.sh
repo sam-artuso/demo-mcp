@@ -38,8 +38,6 @@ fi
 
 # Load environment variables from .env file
 # Skip empty lines and comments (lines starting with #)
-echo "Loading environment variables from: $ENV_FILE"
-
 while IFS= read -r line || [ -n "$line" ]; do
     # Skip empty lines
     if [ -z "$line" ]; then
@@ -56,7 +54,6 @@ while IFS= read -r line || [ -n "$line" ]; do
 
     # Extract variable name for display (before the = sign)
     var_name="${line%%=*}"
-    echo "  ✓ Loaded: $var_name"
 done < "$ENV_FILE"
 
 echo "Environment variables loaded successfully!"

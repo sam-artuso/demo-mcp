@@ -1,19 +1,20 @@
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { Test, TestingModule } from '@nestjs/testing';
-import { INestApplication } from '@nestjs/common';
-import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
-import { AppModule } from '../src/app/app.module';
+import { describe, it, expect, beforeAll, afterAll } from 'vitest'
+import { Test, TestingModule } from '@nestjs/testing'
+import { INestApplication } from '@nestjs/common'
+import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger'
+import { AppModule } from '../src/app/app.module'
 
 describe('Swagger/OpenAPI (e2e)', () => {
-  let app: INestApplication;
-  let swaggerDocument: any;
+  let app: INestApplication
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let swaggerDocument: any
 
   beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
-    }).compile();
+    }).compile()
 
-    app = moduleFixture.createNestApplication();
+    app = moduleFixture.createNestApplication()
 
     // Setup Swagger the same way as in main.ts
     const config = new DocumentBuilder()
@@ -26,177 +27,181 @@ describe('Swagger/OpenAPI (e2e)', () => {
       .addServer('http://localhost:3000', 'Local development server')
       .addTag('health', 'Health check endpoints')
       .addTag('timezones', 'Timezone information endpoints')
-      .build();
+      .build()
 
-    swaggerDocument = SwaggerModule.createDocument(app, config);
+    swaggerDocument = SwaggerModule.createDocument(app, config)
 
-    await app.init();
-  });
+    await app.init()
+  })
 
   afterAll(async () => {
-    await app.close();
-  });
+    await app.close()
+  })
 
   it('should generate a valid OpenAPI document', () => {
-    expect(swaggerDocument).toBeDefined();
-    expect(swaggerDocument.openapi).toBe('3.0.0');
-  });
+    expect(swaggerDocument).toBeDefined()
+    expect(swaggerDocument.openapi).toBe('3.0.0')
+  })
 
   it('should have correct API info', () => {
-    expect(swaggerDocument.info).toBeDefined();
-    expect(swaggerDocument.info.title).toBe('Timezone MCP Server API');
-    expect(swaggerDocument.info.version).toBe('1.0');
-    expect(swaggerDocument.info.description).toContain('MCP (Model Context Protocol)');
-  });
+    expect(swaggerDocument.info).toBeDefined()
+    expect(swaggerDocument.info.title).toBe('Timezone MCP Server API')
+    expect(swaggerDocument.info.version).toBe('1.0')
+    expect(swaggerDocument.info.description).toContain('MCP (Model Context Protocol)')
+  })
 
   it('should have correct servers configuration', () => {
-    expect(swaggerDocument.servers).toBeDefined();
-    expect(Array.isArray(swaggerDocument.servers)).toBe(true);
-    expect(swaggerDocument.servers.length).toBeGreaterThan(0);
-    expect(swaggerDocument.servers[0].url).toBe('http://localhost:3000');
-  });
+    expect(swaggerDocument.servers).toBeDefined()
+    expect(Array.isArray(swaggerDocument.servers)).toBe(true)
+    expect(swaggerDocument.servers.length).toBeGreaterThan(0)
+    expect(swaggerDocument.servers[0].url).toBe('http://localhost:3000')
+  })
 
   it('should have correct tags', () => {
-    expect(swaggerDocument.tags).toBeDefined();
-    expect(Array.isArray(swaggerDocument.tags)).toBe(true);
+    expect(swaggerDocument.tags).toBeDefined()
+    expect(Array.isArray(swaggerDocument.tags)).toBe(true)
 
-    const tagNames = swaggerDocument.tags.map((tag: any) => tag.name);
-    expect(tagNames).toContain('health');
-    expect(tagNames).toContain('timezones');
-  });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const tagNames = swaggerDocument.tags.map((tag: any) => tag.name)
+    expect(tagNames).toContain('health')
+    expect(tagNames).toContain('timezones')
+  })
 
   describe('Paths', () => {
     it('should have health check endpoint documented', () => {
-      expect(swaggerDocument.paths).toBeDefined();
-      expect(swaggerDocument.paths['/health']).toBeDefined();
-      expect(swaggerDocument.paths['/health'].get).toBeDefined();
-    });
+      expect(swaggerDocument.paths).toBeDefined()
+      expect(swaggerDocument.paths['/health']).toBeDefined()
+      expect(swaggerDocument.paths['/health'].get).toBeDefined()
+    })
 
     it('should have GET /timezones/regions endpoint documented', () => {
-      expect(swaggerDocument.paths['/timezones/regions']).toBeDefined();
-      expect(swaggerDocument.paths['/timezones/regions'].get).toBeDefined();
-    });
+      expect(swaggerDocument.paths['/timezones/regions']).toBeDefined()
+      expect(swaggerDocument.paths['/timezones/regions'].get).toBeDefined()
+    })
 
     it('should have GET /timezones/regions/{region}/cities endpoint documented', () => {
-      expect(swaggerDocument.paths['/timezones/regions/{region}/cities']).toBeDefined();
-      expect(swaggerDocument.paths['/timezones/regions/{region}/cities'].get).toBeDefined();
-    });
+      expect(swaggerDocument.paths['/timezones/regions/{region}/cities']).toBeDefined()
+      expect(swaggerDocument.paths['/timezones/regions/{region}/cities'].get).toBeDefined()
+    })
 
     it('should have GET /timezones/{region}/{city} endpoint documented', () => {
-      expect(swaggerDocument.paths['/timezones/{region}/{city}']).toBeDefined();
-      expect(swaggerDocument.paths['/timezones/{region}/{city}'].get).toBeDefined();
-    });
-  });
+      expect(swaggerDocument.paths['/timezones/{region}/{city}']).toBeDefined()
+      expect(swaggerDocument.paths['/timezones/{region}/{city}'].get).toBeDefined()
+    })
+  })
 
   describe('Schemas', () => {
     it('should have HealthResponseDto schema', () => {
-      expect(swaggerDocument.components).toBeDefined();
-      expect(swaggerDocument.components.schemas).toBeDefined();
-      expect(swaggerDocument.components.schemas.HealthResponseDto).toBeDefined();
+      expect(swaggerDocument.components).toBeDefined()
+      expect(swaggerDocument.components.schemas).toBeDefined()
+      expect(swaggerDocument.components.schemas.HealthResponseDto).toBeDefined()
 
-      const healthSchema = swaggerDocument.components.schemas.HealthResponseDto;
-      expect(healthSchema.properties).toBeDefined();
-      expect(healthSchema.properties.status).toBeDefined();
-      expect(healthSchema.properties.timestamp).toBeDefined();
-    });
+      const healthSchema = swaggerDocument.components.schemas.HealthResponseDto
+      expect(healthSchema.properties).toBeDefined()
+      expect(healthSchema.properties.status).toBeDefined()
+      expect(healthSchema.properties.timestamp).toBeDefined()
+    })
 
     it('should have RegionsResponseDto schema', () => {
-      expect(swaggerDocument.components.schemas.RegionsResponseDto).toBeDefined();
+      expect(swaggerDocument.components.schemas.RegionsResponseDto).toBeDefined()
 
-      const regionsSchema = swaggerDocument.components.schemas.RegionsResponseDto;
-      expect(regionsSchema.properties).toBeDefined();
-      expect(regionsSchema.properties.regions).toBeDefined();
-      expect(regionsSchema.properties.count).toBeDefined();
-    });
+      const regionsSchema = swaggerDocument.components.schemas.RegionsResponseDto
+      expect(regionsSchema.properties).toBeDefined()
+      expect(regionsSchema.properties.regions).toBeDefined()
+      expect(regionsSchema.properties.count).toBeDefined()
+    })
 
     it('should have CitiesResponseDto schema', () => {
-      expect(swaggerDocument.components.schemas.CitiesResponseDto).toBeDefined();
+      expect(swaggerDocument.components.schemas.CitiesResponseDto).toBeDefined()
 
-      const citiesSchema = swaggerDocument.components.schemas.CitiesResponseDto;
-      expect(citiesSchema.properties).toBeDefined();
-      expect(citiesSchema.properties.region).toBeDefined();
-      expect(citiesSchema.properties.cities).toBeDefined();
-      expect(citiesSchema.properties.count).toBeDefined();
-    });
+      const citiesSchema = swaggerDocument.components.schemas.CitiesResponseDto
+      expect(citiesSchema.properties).toBeDefined()
+      expect(citiesSchema.properties.region).toBeDefined()
+      expect(citiesSchema.properties.cities).toBeDefined()
+      expect(citiesSchema.properties.count).toBeDefined()
+    })
 
     it('should have TimezoneResponseDto schema', () => {
-      expect(swaggerDocument.components.schemas.TimezoneResponseDto).toBeDefined();
+      expect(swaggerDocument.components.schemas.TimezoneResponseDto).toBeDefined()
 
-      const timezoneSchema = swaggerDocument.components.schemas.TimezoneResponseDto;
-      expect(timezoneSchema.properties).toBeDefined();
-      expect(timezoneSchema.properties.timezone).toBeDefined();
-      expect(timezoneSchema.properties.datetime_local).toBeDefined();
-      expect(timezoneSchema.properties.datetime_utc).toBeDefined();
-      expect(timezoneSchema.properties.timezone_offset).toBeDefined();
-      expect(timezoneSchema.properties.timestamp).toBeDefined();
-    });
-  });
+      const timezoneSchema = swaggerDocument.components.schemas.TimezoneResponseDto
+      expect(timezoneSchema.properties).toBeDefined()
+      expect(timezoneSchema.properties.timezone).toBeDefined()
+      expect(timezoneSchema.properties.datetime_local).toBeDefined()
+      expect(timezoneSchema.properties.datetime_utc).toBeDefined()
+      expect(timezoneSchema.properties.timezone_offset).toBeDefined()
+      expect(timezoneSchema.properties.timestamp).toBeDefined()
+    })
+  })
 
   describe('Health Endpoint Documentation', () => {
     it('should have correct operation details', () => {
-      const operation = swaggerDocument.paths['/health'].get;
+      const operation = swaggerDocument.paths['/health'].get
 
-      expect(operation.summary).toBe('Health check endpoint');
-      expect(operation.description).toBe('Returns the health status of the service');
-      expect(operation.tags).toContain('health');
-    });
+      expect(operation.summary).toBe('Health check endpoint')
+      expect(operation.description).toBe('Returns the health status of the service')
+      expect(operation.tags).toContain('health')
+    })
 
     it('should have 200 response documented', () => {
-      const operation = swaggerDocument.paths['/health'].get;
+      const operation = swaggerDocument.paths['/health'].get
 
-      expect(operation.responses).toBeDefined();
-      expect(operation.responses['200']).toBeDefined();
-      expect(operation.responses['200'].description).toBe('Service is healthy');
-    });
-  });
+      expect(operation.responses).toBeDefined()
+      expect(operation.responses['200']).toBeDefined()
+      expect(operation.responses['200'].description).toBe('Service is healthy')
+    })
+  })
 
   describe('Timezone Endpoints Documentation', () => {
     it('should have GET /timezones/regions with correct details', () => {
-      const operation = swaggerDocument.paths['/timezones/regions'].get;
+      const operation = swaggerDocument.paths['/timezones/regions'].get
 
-      expect(operation.summary).toBe('Get all timezone regions');
-      expect(operation.tags).toContain('timezones');
-      expect(operation.responses['200']).toBeDefined();
-    });
+      expect(operation.summary).toBe('Get all timezone regions')
+      expect(operation.tags).toContain('timezones')
+      expect(operation.responses['200']).toBeDefined()
+    })
 
     it('should have GET /timezones/regions/{region}/cities with parameters', () => {
-      const operation = swaggerDocument.paths['/timezones/regions/{region}/cities'].get;
+      const operation = swaggerDocument.paths['/timezones/regions/{region}/cities'].get
 
-      expect(operation.summary).toBe('Get cities in a region');
-      expect(operation.tags).toContain('timezones');
-      expect(operation.parameters).toBeDefined();
-      expect(operation.parameters.length).toBeGreaterThan(0);
+      expect(operation.summary).toBe('Get cities in a region')
+      expect(operation.tags).toContain('timezones')
+      expect(operation.parameters).toBeDefined()
+      expect(operation.parameters.length).toBeGreaterThan(0)
 
-      const regionParam = operation.parameters.find((p: any) => p.name === 'region');
-      expect(regionParam).toBeDefined();
-      expect(regionParam.in).toBe('path');
-      expect(regionParam.required).toBe(true);
-    });
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const regionParam = operation.parameters.find((p: any) => p.name === 'region')
+      expect(regionParam).toBeDefined()
+      expect(regionParam.in).toBe('path')
+      expect(regionParam.required).toBe(true)
+    })
 
     it('should document 400 error responses', () => {
-      const operation = swaggerDocument.paths['/timezones/regions/{region}/cities'].get;
+      const operation = swaggerDocument.paths['/timezones/regions/{region}/cities'].get
 
-      expect(operation.responses['400']).toBeDefined();
-      expect(operation.responses['400'].description).toBe('Invalid region name provided');
-    });
+      expect(operation.responses['400']).toBeDefined()
+      expect(operation.responses['400'].description).toBe('Invalid region name provided')
+    })
 
     it('should have GET /timezones/{region}/{city} with two path parameters', () => {
-      const operation = swaggerDocument.paths['/timezones/{region}/{city}'].get;
+      const operation = swaggerDocument.paths['/timezones/{region}/{city}'].get
 
-      expect(operation.summary).toBe('Get current time in timezone');
-      expect(operation.parameters).toBeDefined();
-      expect(operation.parameters.length).toBe(2);
+      expect(operation.summary).toBe('Get current time in timezone')
+      expect(operation.parameters).toBeDefined()
+      expect(operation.parameters.length).toBe(2)
 
-      const regionParam = operation.parameters.find((p: any) => p.name === 'region');
-      const cityParam = operation.parameters.find((p: any) => p.name === 'city');
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const regionParam = operation.parameters.find((p: any) => p.name === 'region')
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const cityParam = operation.parameters.find((p: any) => p.name === 'city')
 
-      expect(regionParam).toBeDefined();
-      expect(cityParam).toBeDefined();
+      expect(regionParam).toBeDefined()
+      expect(cityParam).toBeDefined()
       // Check that the parameters have examples (they might be in schema.example instead of example)
-      const regionExample = regionParam.example || regionParam.schema?.example;
-      const cityExample = cityParam.example || cityParam.schema?.example;
-      expect(regionExample).toBe('America');
-      expect(cityExample).toBe('New_York');
-    });
-  });
-});
+      const regionExample = regionParam.example || regionParam.schema?.example
+      const cityExample = cityParam.example || cityParam.schema?.example
+      expect(regionExample).toBe('America')
+      expect(cityExample).toBe('New_York')
+    })
+  })
+})

@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty } from '@nestjs/swagger'
 
 export class TimezoneResponseDto {
   @ApiProperty({
@@ -6,33 +6,33 @@ export class TimezoneResponseDto {
     example: 'America/New_York',
     type: String,
   })
-  timezone!: string;
+  timezone!: string
 
   @ApiProperty({
     description: 'ISO 8601 datetime in the local timezone with offset',
     example: '2025-10-17T13:47:23-04:00',
     type: String,
   })
-  datetime_local!: string;
+  datetime_local!: string
 
   @ApiProperty({
     description: 'ISO 8601 datetime in UTC',
     example: '2025-10-17T17:47:23.345Z',
     type: String,
   })
-  datetime_utc!: string;
+  datetime_utc!: string
 
   @ApiProperty({
     description: 'Timezone offset from UTC',
     example: '-04:00',
     type: String,
   })
-  timezone_offset!: string;
+  timezone_offset!: string
 
   @ApiProperty({
     description: 'Unix timestamp in milliseconds',
     example: 1760723243345,
     type: Number,
   })
-  timestamp!: number;
+  timestamp!: number
 }

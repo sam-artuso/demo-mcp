@@ -238,17 +238,17 @@ curl $SERVICE_URL/health
 # Get service info (shows endpoints and tools)
 curl $SERVICE_URL/ | jq .
 
-# Test SSE endpoint URL (copy this for Claude Desktop)
-echo "$SERVICE_URL/sse"
+# Test MCP endpoint URL (copy this for Claude Desktop)
+echo "$SERVICE_URL/mcp"
 ```
 
 ### Configure Claude Desktop
 
 1. Open Claude Desktop
 2. Go to **Settings** → **Connectors** → **Add Custom Connector**
-3. Enter your Cloud Run URL with `/sse` path:
+3. Enter your Cloud Run URL with `/mcp` path:
    ```
-   https://YOUR_SERVICE_URL/sse
+   https://YOUR_SERVICE_URL/mcp
    ```
 4. Save and test the connection
 

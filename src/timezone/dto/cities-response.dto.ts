@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty } from '@nestjs/swagger'
 
 export class CitiesResponseDto {
   @ApiProperty({
@@ -6,19 +6,19 @@ export class CitiesResponseDto {
     example: 'America',
     type: String,
   })
-  region!: string;
+  region!: string
 
   @ApiProperty({
     description: 'List of cities/locations in the region',
     example: ['New_York', 'Los_Angeles', 'Chicago', 'Denver', 'Phoenix'],
     type: [String],
   })
-  cities!: string[];
+  cities!: string[]
 
   @ApiProperty({
     description: 'Total number of cities in the region',
     example: 150,
     type: Number,
   })
-  count!: number;
+  count!: number
 }

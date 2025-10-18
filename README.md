@@ -58,7 +58,7 @@ pnpm build
 pnpm mcp:http
 ```
 
-Uses **SSE (Server-Sent Events) over HTTP** - accessible at `http://localhost:3001/sse`
+Uses **Streamable HTTP over HTTP** - accessible at `http://localhost:3001/mcp`
 
 Perfect for Claude Desktop's "Add Custom Connector" UI! 🎯
 
@@ -235,7 +235,7 @@ pnpm mcp:inspector
 
 # Test with Claude Desktop
 # Settings > Connectors > Add Custom Connector
-# URL: http://localhost:3001/sse
+# URL: http://localhost:3001/mcp
 ```
 
 ## Code Quality
