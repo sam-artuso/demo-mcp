@@ -2,17 +2,44 @@
 
 This guide walks you through deploying your MCP (Model Context Protocol) server to Google Cloud Run, making it accessible over HTTPS.
 
+## 🔧 Environment Variables Setup
+
+Before running any deployment commands, set up your environment variables:
+
+```bash
+# 1. Copy the example environment file
+cp example.env .env
+
+# 2. Edit .env and fill in your values:
+#    GCLOUD_PROJECT_ID=your-gcp-project-id
+#    GCLOUD_REGION=your-preferred-region (e.g., europe-west2, us-central1)
+
+# 3. Load environment variables into your current shell
+source scripts/load-env.sh
+```
+
+**Required Environment Variables:**
+- `GCLOUD_PROJECT_ID` - Your Google Cloud Project ID
+- `GCLOUD_REGION` - Your deployment region (e.g., `europe-west2`, `us-central1`, `us-east1`)
+
+**Note:** You must run `source scripts/load-env.sh` in each new terminal session before executing deployment commands. All commands in this guide use these environment variables.
+
+---
+
 ## ⚡ Quick Start (TL;DR)
 
 If you already have a Google Cloud project configured:
 
 ```bash
+# 0. Load environment variables (required!)
+source scripts/load-env.sh
+
 # 1. Set your project
-gcloud config set project YOUR_PROJECT_ID
+gcloud config set project $GCLOUD_PROJECT_ID
 
 # 2. Enable APIs and create Artifact Registry
 gcloud services enable cloudbuild.googleapis.com run.googleapis.com artifactregistry.googleapis.com
-gcloud artifacts repositories create mcp-docker-repo --repository-format=docker --location=europe-west2
+gcloud artifacts repositories create mcp-docker-repo --repository-format=docker --location=$GCLOUD_REGION
 
 # 3. Grant permissions (see "Service Account Permissions" section below for details)
 
@@ -20,7 +47,7 @@ gcloud artifacts repositories create mcp-docker-repo --repository-format=docker 
 gcloud builds submit --config cloudbuild.yaml
 
 # 5. Get your service URL
-gcloud run services describe mcp-timezone-server --region europe-west2 --format='value(status.url)'
+gcloud run services describe mcp-timezone-server --region $GCLOUD_REGION --format='value(status.url)'
 ```
 
 **Important**: See the "Service Account Permissions" section below for required IAM permissions, or you'll encounter permission errors.
@@ -42,11 +69,14 @@ gcloud run services describe mcp-timezone-server --region europe-west2 --format=
 
 3. **Project Setup**
    ```bash
+   # Load environment variables first!
+   source scripts/load-env.sh
+
    # Create a new project (or use existing)
-   gcloud projects create YOUR_PROJECT_ID --name="MCP Timezone Server"
+   gcloud projects create $GCLOUD_PROJECT_ID --name="MCP Timezone Server"
 
    # Set the project
-   gcloud config set project YOUR_PROJECT_ID
+   gcloud config set project $GCLOUD_PROJECT_ID
 
    # Enable required APIs (IMPORTANT: Use Artifact Registry, not deprecated Container Registry)
    gcloud services enable cloudbuild.googleapis.com
@@ -54,10 +84,10 @@ gcloud run services describe mcp-timezone-server --region europe-west2 --format=
    gcloud services enable artifactregistry.googleapis.com
    gcloud services enable storage-api.googleapis.com
 
-   # Create Artifact Registry repository (replace region as needed)
+   # Create Artifact Registry repository
    gcloud artifacts repositories create mcp-docker-repo \
      --repository-format=docker \
-     --location=europe-west2 \
+     --location=$GCLOUD_REGION \
      --description="Docker repository for MCP server"
    ```
 
@@ -67,7 +97,7 @@ gcloud run services describe mcp-timezone-server --region europe-west2 --format=
 
    ```bash
    # Get project number
-   PROJECT_NUMBER=$(gcloud projects describe YOUR_PROJECT_ID --format="value(projectNumber)")
+   PROJECT_NUMBER=$(gcloud projects describe $GCLOUD_PROJECT_ID --format="value(projectNumber)")
    echo "Project Number: $PROJECT_NUMBER"
    ```
 
@@ -75,22 +105,22 @@ gcloud run services describe mcp-timezone-server --region europe-west2 --format=
 
    ```bash
    # Grant Artifact Registry write permission
-   gcloud projects add-iam-policy-binding YOUR_PROJECT_ID \
+   gcloud projects add-iam-policy-binding $GCLOUD_PROJECT_ID \
      --member="serviceAccount:${PROJECT_NUMBER}-compute@developer.gserviceaccount.com" \
      --role="roles/artifactregistry.writer"
 
    # Grant Cloud Run admin permission
-   gcloud projects add-iam-policy-binding YOUR_PROJECT_ID \
+   gcloud projects add-iam-policy-binding $GCLOUD_PROJECT_ID \
      --member="serviceAccount:${PROJECT_NUMBER}-compute@developer.gserviceaccount.com" \
      --role="roles/run.admin"
 
    # Grant Storage admin permission
-   gcloud projects add-iam-policy-binding YOUR_PROJECT_ID \
+   gcloud projects add-iam-policy-binding $GCLOUD_PROJECT_ID \
      --member="serviceAccount:${PROJECT_NUMBER}-compute@developer.gserviceaccount.com" \
      --role="roles/storage.admin"
 
    # Grant logging permission (optional, for better logs)
-   gcloud projects add-iam-policy-binding YOUR_PROJECT_ID \
+   gcloud projects add-iam-policy-binding $GCLOUD_PROJECT_ID \
      --member="serviceAccount:${PROJECT_NUMBER}-compute@developer.gserviceaccount.com" \
      --role="roles/logging.logWriter"
 
@@ -99,11 +129,11 @@ gcloud run services describe mcp-timezone-server --region europe-west2 --format=
      ${PROJECT_NUMBER}-compute@developer.gserviceaccount.com \
      --member="serviceAccount:${PROJECT_NUMBER}-compute@developer.gserviceaccount.com" \
      --role="roles/iam.serviceAccountUser" \
-     --project=YOUR_PROJECT_ID
+     --project=$GCLOUD_PROJECT_ID
 
    # Grant permissions to Artifact Registry repository
    gcloud artifacts repositories add-iam-policy-binding mcp-docker-repo \
-     --location=europe-west2 \
+     --location=$GCLOUD_REGION \
      --member="serviceAccount:${PROJECT_NUMBER}@cloudbuild.gserviceaccount.com" \
      --role="roles/artifactregistry.writer"
    ```
@@ -148,10 +178,10 @@ Step-by-step manual deployment for more control:
 
 ```bash
 # Build the image locally
-docker build -t europe-west2-docker.pkg.dev/YOUR_PROJECT_ID/mcp-docker-repo/mcp-timezone-server:latest .
+docker build -t ${GCLOUD_REGION}-docker.pkg.dev/${GCLOUD_PROJECT_ID}/mcp-docker-repo/mcp-timezone-server:latest .
 
 # Test locally (optional but recommended!)
-docker run -p 8080:8080 -e PORT=8080 europe-west2-docker.pkg.dev/YOUR_PROJECT_ID/mcp-docker-repo/mcp-timezone-server:latest
+docker run -p 8080:8080 -e PORT=8080 ${GCLOUD_REGION}-docker.pkg.dev/${GCLOUD_PROJECT_ID}/mcp-docker-repo/mcp-timezone-server:latest
 
 # In another terminal, verify it works
 curl http://localhost:8080/health
@@ -161,18 +191,18 @@ curl http://localhost:8080/health
 
 ```bash
 # Configure Docker to authenticate with Artifact Registry
-gcloud auth configure-docker europe-west2-docker.pkg.dev
+gcloud auth configure-docker ${GCLOUD_REGION}-docker.pkg.dev
 
 # Push the image
-docker push europe-west2-docker.pkg.dev/YOUR_PROJECT_ID/mcp-docker-repo/mcp-timezone-server:latest
+docker push ${GCLOUD_REGION}-docker.pkg.dev/${GCLOUD_PROJECT_ID}/mcp-docker-repo/mcp-timezone-server:latest
 ```
 
 #### Step 3: Deploy to Cloud Run
 
 ```bash
 gcloud run deploy mcp-timezone-server \
-  --image europe-west2-docker.pkg.dev/YOUR_PROJECT_ID/mcp-docker-repo/mcp-timezone-server:latest \
-  --region europe-west2 \
+  --image ${GCLOUD_REGION}-docker.pkg.dev/${GCLOUD_PROJECT_ID}/mcp-docker-repo/mcp-timezone-server:latest \
+  --region $GCLOUD_REGION \
   --platform managed \
   --allow-unauthenticated \
   --port 8080 \
@@ -190,7 +220,7 @@ gcloud run deploy mcp-timezone-server \
 ```bash
 # Get the service URL
 gcloud run services describe mcp-timezone-server \
-  --region europe-west2 \
+  --region $GCLOUD_REGION \
   --format 'value(status.url)'
 
 # Example output: https://mcp-timezone-server-xxxxx-nw.a.run.app
@@ -200,7 +230,7 @@ gcloud run services describe mcp-timezone-server \
 
 ```bash
 # Save the URL to a variable
-SERVICE_URL=$(gcloud run services describe mcp-timezone-server --region europe-west2 --format 'value(status.url)')
+SERVICE_URL=$(gcloud run services describe mcp-timezone-server --region $GCLOUD_REGION --format 'value(status.url)')
 
 # Health check
 curl $SERVICE_URL/health
@@ -224,11 +254,11 @@ echo "$SERVICE_URL/sse"
 
 ## Environment Variables (Optional)
 
-To set environment variables:
+To set environment variables on your Cloud Run service:
 
 ```bash
 gcloud run services update mcp-timezone-server \
-  --region europe-west2 \
+  --region $GCLOUD_REGION \
   --set-env-vars "NODE_ENV=production,LOG_LEVEL=info"
 ```
 
@@ -242,13 +272,13 @@ Stream logs as they happen using the beta logging tail command:
 
 ```bash
 # Tail all Cloud Run logs in real-time
-gcloud beta logging tail "resource.type=cloud_run_revision AND resource.labels.service_name=mcp-timezone-server" --project=highoctanedev-default
+gcloud beta logging tail "resource.type=cloud_run_revision AND resource.labels.service_name=mcp-timezone-server" --project=$GCLOUD_PROJECT_ID
 
 # Tail only ERROR severity and above
-gcloud beta logging tail "resource.type=cloud_run_revision AND resource.labels.service_name=mcp-timezone-server AND severity>=ERROR" --project=highoctanedev-default
+gcloud beta logging tail "resource.type=cloud_run_revision AND resource.labels.service_name=mcp-timezone-server AND severity>=ERROR" --project=$GCLOUD_PROJECT_ID
 
 # Tail with custom format (simpler output)
-gcloud beta logging tail "resource.type=cloud_run_revision AND resource.labels.service_name=mcp-timezone-server" --format="value(timestamp,severity,textPayload)" --project=highoctanedev-default
+gcloud beta logging tail "resource.type=cloud_run_revision AND resource.labels.service_name=mcp-timezone-server" --format="value(timestamp,severity,textPayload)" --project=$GCLOUD_PROJECT_ID
 ```
 
 **Note**: Requires beta components. Install if needed:
@@ -265,28 +295,28 @@ For viewing past logs without real-time streaming:
 gcloud logging read "resource.type=cloud_run_revision AND resource.labels.service_name=mcp-timezone-server" \
   --limit=50 \
   --format="table(timestamp,severity,textPayload)" \
-  --project=highoctanedev-default
+  --project=$GCLOUD_PROJECT_ID
 
 # View logs from the last hour
 gcloud logging read "resource.type=cloud_run_revision AND resource.labels.service_name=mcp-timezone-server" \
   --limit=100 \
   --freshness=1h \
-  --project=highoctanedev-default
+  --project=$GCLOUD_PROJECT_ID
 
 # Filter for errors only
 gcloud logging read "resource.type=cloud_run_revision AND resource.labels.service_name=mcp-timezone-server AND severity>=ERROR" \
   --limit=100 \
-  --project=highoctanedev-default
+  --project=$GCLOUD_PROJECT_ID
 ```
 
 ### View Metrics
 
 ```bash
 # View metrics in Cloud Console
-# Visit: https://console.cloud.google.com/run/detail/europe-west2/mcp-timezone-server
+# Visit: https://console.cloud.google.com/run/detail/${GCLOUD_REGION}/mcp-timezone-server
 
 # Or open it directly
-echo "https://console.cloud.google.com/run/detail/europe-west2/mcp-timezone-server?project=$(gcloud config get-value project)"
+echo "https://console.cloud.google.com/run/detail/${GCLOUD_REGION}/mcp-timezone-server?project=$GCLOUD_PROJECT_ID"
 ```
 
 Or visit: [Cloud Run Console](https://console.cloud.google.com/run)
@@ -303,8 +333,8 @@ Remove `--allow-unauthenticated` flag and require authentication:
 
 ```bash
 gcloud run deploy mcp-timezone-server \
-  --image europe-west2-docker.pkg.dev/YOUR_PROJECT_ID/mcp-docker-repo/mcp-timezone-server:latest \
-  --region europe-west2 \
+  --image ${GCLOUD_REGION}-docker.pkg.dev/${GCLOUD_PROJECT_ID}/mcp-docker-repo/mcp-timezone-server:latest \
+  --region $GCLOUD_REGION \
   --platform managed \
   --no-allow-unauthenticated \
   --port 8080
@@ -358,18 +388,18 @@ gcloud builds submit --config cloudbuild.yaml
 
 ```bash
 # Rebuild image
-docker build -t europe-west2-docker.pkg.dev/YOUR_PROJECT_ID/mcp-docker-repo/mcp-timezone-server:latest .
+docker build -t ${GCLOUD_REGION}-docker.pkg.dev/${GCLOUD_PROJECT_ID}/mcp-docker-repo/mcp-timezone-server:latest .
 
 # Test locally first (recommended!)
-docker run -p 8080:8080 -e PORT=8080 europe-west2-docker.pkg.dev/YOUR_PROJECT_ID/mcp-docker-repo/mcp-timezone-server:latest
+docker run -p 8080:8080 -e PORT=8080 ${GCLOUD_REGION}-docker.pkg.dev/${GCLOUD_PROJECT_ID}/mcp-docker-repo/mcp-timezone-server:latest
 
 # Push to Artifact Registry
-docker push europe-west2-docker.pkg.dev/YOUR_PROJECT_ID/mcp-docker-repo/mcp-timezone-server:latest
+docker push ${GCLOUD_REGION}-docker.pkg.dev/${GCLOUD_PROJECT_ID}/mcp-docker-repo/mcp-timezone-server:latest
 
 # Deploy new version (Cloud Run does rolling update automatically)
 gcloud run deploy mcp-timezone-server \
-  --image europe-west2-docker.pkg.dev/YOUR_PROJECT_ID/mcp-docker-repo/mcp-timezone-server:latest \
-  --region europe-west2
+  --image ${GCLOUD_REGION}-docker.pkg.dev/${GCLOUD_PROJECT_ID}/mcp-docker-repo/mcp-timezone-server:latest \
+  --region $GCLOUD_REGION
 ```
 
 ## Troubleshooting
@@ -378,13 +408,13 @@ gcloud run deploy mcp-timezone-server \
 
 **Error**: `Container Registry is deprecated and shutting down`
 
-**Solution**: Use Artifact Registry instead of Container Registry (gcr.io). The `cloudbuild.yaml` in this project is already configured to use Artifact Registry (`europe-west2-docker.pkg.dev`).
+**Solution**: Use Artifact Registry instead of Container Registry (gcr.io). The `cloudbuild.yaml` in this project is already configured to use Artifact Registry.
 
 ```bash
 # Create Artifact Registry repository if not exists
 gcloud artifacts repositories create mcp-docker-repo \
   --repository-format=docker \
-  --location=europe-west2 \
+  --location=$GCLOUD_REGION \
   --description="Docker repository for MCP server"
 ```
 
@@ -395,16 +425,16 @@ gcloud artifacts repositories create mcp-docker-repo \
 **Solution**: Grant the Cloud Build service account permission to write to Artifact Registry:
 
 ```bash
-PROJECT_NUMBER=$(gcloud projects describe YOUR_PROJECT_ID --format="value(projectNumber)")
+PROJECT_NUMBER=$(gcloud projects describe $GCLOUD_PROJECT_ID --format="value(projectNumber)")
 
 # Grant to compute service account
-gcloud projects add-iam-policy-binding YOUR_PROJECT_ID \
+gcloud projects add-iam-policy-binding $GCLOUD_PROJECT_ID \
   --member="serviceAccount:${PROJECT_NUMBER}-compute@developer.gserviceaccount.com" \
   --role="roles/artifactregistry.writer"
 
 # Also grant to Cloud Build service account
 gcloud artifacts repositories add-iam-policy-binding mcp-docker-repo \
-  --location=europe-west2 \
+  --location=$GCLOUD_REGION \
   --member="serviceAccount:${PROJECT_NUMBER}@cloudbuild.gserviceaccount.com" \
   --role="roles/artifactregistry.writer"
 ```
@@ -416,9 +446,9 @@ gcloud artifacts repositories add-iam-policy-binding mcp-docker-repo \
 **Solution**: Grant Cloud Run admin permissions to the service account:
 
 ```bash
-PROJECT_NUMBER=$(gcloud projects describe YOUR_PROJECT_ID --format="value(projectNumber)")
+PROJECT_NUMBER=$(gcloud projects describe $GCLOUD_PROJECT_ID --format="value(projectNumber)")
 
-gcloud projects add-iam-policy-binding YOUR_PROJECT_ID \
+gcloud projects add-iam-policy-binding $GCLOUD_PROJECT_ID \
   --member="serviceAccount:${PROJECT_NUMBER}-compute@developer.gserviceaccount.com" \
   --role="roles/run.admin"
 
@@ -426,7 +456,7 @@ gcloud iam service-accounts add-iam-policy-binding \
   ${PROJECT_NUMBER}-compute@developer.gserviceaccount.com \
   --member="serviceAccount:${PROJECT_NUMBER}-compute@developer.gserviceaccount.com" \
   --role="roles/iam.serviceAccountUser" \
-  --project=YOUR_PROJECT_ID
+  --project=$GCLOUD_PROJECT_ID
 ```
 
 ### Issue: Container fails to start - MODULE_NOT_FOUND
@@ -483,30 +513,30 @@ This has already been fixed in `src/mcp-http-main.ts`.
 **Solution**: Grant storage access to the Cloud Build service account:
 
 ```bash
-PROJECT_NUMBER=$(gcloud projects describe YOUR_PROJECT_ID --format="value(projectNumber)")
+PROJECT_NUMBER=$(gcloud projects describe $GCLOUD_PROJECT_ID --format="value(projectNumber)")
 
 # Grant storage admin to compute service account
-gcloud projects add-iam-policy-binding YOUR_PROJECT_ID \
+gcloud projects add-iam-policy-binding $GCLOUD_PROJECT_ID \
   --member="serviceAccount:${PROJECT_NUMBER}-compute@developer.gserviceaccount.com" \
   --role="roles/storage.admin"
 
 # Grant access to the Cloud Build bucket
 gsutil iam ch serviceAccount:${PROJECT_NUMBER}@cloudbuild.gserviceaccount.com:objectAdmin \
-  gs://YOUR_PROJECT_ID_cloudbuild
+  gs://${GCLOUD_PROJECT_ID}_cloudbuild
 ```
 
 ### Issue: Service returns 503
 
 ```bash
 # Check if service is ready
-gcloud run services describe mcp-timezone-server --region europe-west2
+gcloud run services describe mcp-timezone-server --region $GCLOUD_REGION
 
 # Check logs for errors
-gcloud run services logs read mcp-timezone-server --region europe-west2 --limit 100
+gcloud run services logs read mcp-timezone-server --region $GCLOUD_REGION --limit 100
 
 # Increase memory or CPU if needed
 gcloud run services update mcp-timezone-server \
-  --region europe-west2 \
+  --region $GCLOUD_REGION \
   --memory 1Gi \
   --cpu 2
 ```
@@ -516,7 +546,7 @@ gcloud run services update mcp-timezone-server \
 ```bash
 # Set minimum instances to 1 (keeps at least one instance warm)
 gcloud run services update mcp-timezone-server \
-  --region europe-west2 \
+  --region $GCLOUD_REGION \
   --min-instances 1
 
 # Note: This will increase costs as you'll always have 1 instance running
@@ -545,17 +575,17 @@ gcloud logging read "resource.type=cloud_run_revision AND resource.labels.servic
 
 ```bash
 # Delete Cloud Run service
-gcloud run services delete mcp-timezone-server --region europe-west2
+gcloud run services delete mcp-timezone-server --region $GCLOUD_REGION
 
 # Delete container images from Artifact Registry (optional)
 gcloud artifacts docker images delete \
-  europe-west2-docker.pkg.dev/YOUR_PROJECT_ID/mcp-docker-repo/mcp-timezone-server:latest
+  ${GCLOUD_REGION}-docker.pkg.dev/${GCLOUD_PROJECT_ID}/mcp-docker-repo/mcp-timezone-server:latest
 
 # Or delete entire repository
-gcloud artifacts repositories delete mcp-docker-repo --location=europe-west2
+gcloud artifacts repositories delete mcp-docker-repo --location=$GCLOUD_REGION
 
 # Clean up Cloud Build artifacts (optional)
-gsutil -m rm -r gs://YOUR_PROJECT_ID_cloudbuild/
+gsutil -m rm -r gs://${GCLOUD_PROJECT_ID}_cloudbuild/
 ```
 
 ## Key Lessons Learned
@@ -638,4 +668,4 @@ For issues specific to:
 
 ---
 
-**Note**: Replace `YOUR_PROJECT_ID` and `YOUR_SERVICE_URL` with your actual Google Cloud project ID and deployed service URL throughout this guide.
+**Note**: This guide uses environment variables (`$GCLOUD_PROJECT_ID` and `$GCLOUD_REGION`) throughout. Make sure to load them with `source scripts/load-env.sh` before running commands.

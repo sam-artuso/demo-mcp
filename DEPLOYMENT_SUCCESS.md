@@ -2,13 +2,20 @@
 
 Your MCP Timezone Server has been successfully deployed to Google Cloud Run!
 
+> **💡 Tip:** Before running commands below, load your environment variables:
+> ```bash
+> source scripts/load-env.sh
+> ```
+
 ## Deployment Details
 
 **Service URL**: https://mcp-timezone-server-3merqrrryq-nw.a.run.app
 
-**Region**: europe-west2 (London)
+**Region**: `europe-west2` (London)
 
 **Status**: ✅ Active and running
+
+> **Note**: These are example values from a successful deployment. Your values will be different based on your `.env` configuration.
 
 ## Endpoints
 
@@ -62,10 +69,10 @@ View logs and metrics:
 
 ```bash
 # Stream live logs (real-time tailing)
-gcloud beta logging tail "resource.type=cloud_run_revision AND resource.labels.service_name=mcp-timezone-server" --project=highoctanedev-default
+gcloud beta logging tail "resource.type=cloud_run_revision AND resource.labels.service_name=mcp-timezone-server" --project=$GCLOUD_PROJECT_ID
 
 # View in Console
-https://console.cloud.google.com/run/detail/europe-west2/mcp-timezone-server?project=highoctanedev-default
+echo "https://console.cloud.google.com/run/detail/${GCLOUD_REGION}/mcp-timezone-server?project=$GCLOUD_PROJECT_ID"
 ```
 
 ## Cost
