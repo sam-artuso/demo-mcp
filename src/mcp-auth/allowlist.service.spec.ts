@@ -194,6 +194,7 @@ describe('AllowlistService', () => {
 
     it('should return 0 for empty list', async () => {
       vi.spyOn(configService, 'get').mockReturnValue('')
+      const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
 
       const module: TestingModule = await Test.createTestingModule({
         providers: [
@@ -208,6 +209,8 @@ describe('AllowlistService', () => {
       const newService = module.get<AllowlistService>(AllowlistService)
 
       expect(newService.getCount()).toBe(0)
+
+      consoleWarnSpy.mockRestore()
     })
   })
 })

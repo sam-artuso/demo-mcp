@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { Test, TestingModule } from '@nestjs/testing'
 import { ConfigService } from '@nestjs/config'
 import { McpAuthGuardModule } from './mcp-auth-guard.module'
@@ -7,8 +7,12 @@ import { EmailAllowlistGuard } from './email-allowlist.guard'
 
 describe('McpAuthGuardModule', () => {
   let module: TestingModule
+  let consoleWarnSpy: ReturnType<typeof vi.spyOn>
 
   beforeEach(async () => {
+    // Suppress console.warn for tests that intentionally use empty email lists
+    consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
     module = await Test.createTestingModule({
       imports: [McpAuthGuardModule],
       providers: [
@@ -20,6 +24,10 @@ describe('McpAuthGuardModule', () => {
         },
       ],
     }).compile()
+  })
+
+  afterEach(() => {
+    consoleWarnSpy.mockRestore()
   })
 
   it('should be defined', () => {
