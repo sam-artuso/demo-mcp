@@ -2,7 +2,9 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest'
 import { Test, TestingModule } from '@nestjs/testing'
 import { INestApplication } from '@nestjs/common'
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger'
+import { ConfigService } from '@nestjs/config'
 import { AppModule } from '../src/app/app.module'
+import { createMockConfigService } from './test-config.helper'
 
 describe('Swagger/OpenAPI (e2e)', () => {
   let app: INestApplication
@@ -10,32 +12,42 @@ describe('Swagger/OpenAPI (e2e)', () => {
   let swaggerDocument: any
 
   beforeAll(async () => {
-    const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile()
+    try {
+      const moduleFixture: TestingModule = await Test.createTestingModule({
+        imports: [AppModule],
+      })
+        .overrideProvider(ConfigService)
+        .useValue(createMockConfigService())
+        .compile()
 
-    app = moduleFixture.createNestApplication()
+      app = moduleFixture.createNestApplication()
 
-    // Setup Swagger the same way as in main.ts
-    const config = new DocumentBuilder()
-      .setTitle('Timezone MCP Server API')
-      .setDescription(
-        'MCP (Model Context Protocol) server for timezone operations that LLMs like ChatGPT or Claude can call. ' +
-          'Provides endpoints to get available regions, cities, and current time in any timezone with ISO 8601 formatted timestamps.',
-      )
-      .setVersion('1.0')
-      .addServer('http://localhost:3000', 'Local development server')
-      .addTag('health', 'Health check endpoints')
-      .addTag('timezones', 'Timezone information endpoints')
-      .build()
+      // Setup Swagger the same way as in main.ts
+      const config = new DocumentBuilder()
+        .setTitle('Timezone MCP Server API')
+        .setDescription(
+          'MCP (Model Context Protocol) server for timezone operations that LLMs like ChatGPT or Claude can call. ' +
+            'Provides endpoints to get available regions, cities, and current time in any timezone with ISO 8601 formatted timestamps.',
+        )
+        .setVersion('1.0')
+        .addServer('http://localhost:3000', 'Local development server')
+        .addTag('health', 'Health check endpoints')
+        .addTag('timezones', 'Timezone information endpoints')
+        .build()
 
-    swaggerDocument = SwaggerModule.createDocument(app, config)
+      swaggerDocument = SwaggerModule.createDocument(app, config)
 
-    await app.init()
+      await app.init()
+    } catch (error) {
+      console.error('Failed to initialize app in tests:', error)
+      throw error
+    }
   })
 
   afterAll(async () => {
-    await app.close()
+    if (app) {
+      await app.close()
+    }
   })
 
   it('should generate a valid OpenAPI document', () => {

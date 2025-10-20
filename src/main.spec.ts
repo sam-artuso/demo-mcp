@@ -13,6 +13,8 @@ vi.mock('@nestjs/swagger', async (importOriginal) => {
     setVersion: vi.fn().mockReturnThis(),
     addServer: vi.fn().mockReturnThis(),
     addTag: vi.fn().mockReturnThis(),
+    addBearerAuth: vi.fn().mockReturnThis(),
+    addBasicAuth: vi.fn().mockReturnThis(),
     build: vi.fn().mockReturnValue({}),
   }
 
@@ -37,11 +39,18 @@ describe('main.ts bootstrap', () => {
     // Save original env
     originalEnv = { ...process.env }
 
-    // Create mock app
+    // Create mock Reflector
+    const mockReflector = {
+      getAllAndOverride: vi.fn(),
+    }
+
+    // Create mock app with auth-related methods
     mockApp = {
       listen: vi.fn().mockResolvedValue(undefined),
       getUrl: vi.fn().mockResolvedValue('http://localhost:3000'),
       close: vi.fn().mockResolvedValue(undefined),
+      get: vi.fn().mockReturnValue(mockReflector), // For app.get(Reflector)
+      useGlobalGuards: vi.fn(), // For app.useGlobalGuards()
     }
 
     // Create mock context

@@ -1,24 +1,36 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest'
 import { Test, TestingModule } from '@nestjs/testing'
 import { INestApplication } from '@nestjs/common'
+import { ConfigService } from '@nestjs/config'
 import { AppModule } from '../src/app/app.module'
 import { AppController } from '../src/app/app.controller'
 import { AppService } from '../src/app/app.service'
+import { createMockConfigService } from './test-config.helper'
 
 describe('AppController (e2e)', () => {
   let app: INestApplication
 
   beforeAll(async () => {
-    const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile()
+    try {
+      const moduleFixture: TestingModule = await Test.createTestingModule({
+        imports: [AppModule],
+      })
+        .overrideProvider(ConfigService)
+        .useValue(createMockConfigService())
+        .compile()
 
-    app = moduleFixture.createNestApplication()
-    await app.init()
+      app = moduleFixture.createNestApplication()
+      await app.init()
+    } catch (error) {
+      console.error('Failed to initialize app in tests:', error)
+      throw error
+    }
   })
 
   afterAll(async () => {
-    await app.close()
+    if (app) {
+      await app.close()
+    }
   })
 
   it('should be defined', () => {

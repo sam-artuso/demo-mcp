@@ -56,6 +56,8 @@ gcloud run services describe mcp-timezone-server --region $GCLOUD_REGION --forma
 
 ## Prerequisites
 
+**IMPORTANT**: Before deploying, you must set up secrets in Google Cloud Secret Manager. See the detailed [Secrets Setup Guide](./SECRETS_SETUP.md) for complete instructions.
+
 1. **Google Cloud Account** with billing enabled
 2. **gcloud CLI** installed and configured
    ```bash
@@ -252,15 +254,52 @@ echo "$SERVICE_URL/mcp"
    ```
 4. Save and test the connection
 
-## Environment Variables (Optional)
+## Environment Variables and Secrets
 
-To set environment variables on your Cloud Run service:
+The application uses a **hybrid configuration strategy**:
 
+### Non-Sensitive Environment Variables
+Set directly in `cloudbuild.yaml`:
+- `MCP_TRANSPORT=http`
+- `JWT_EXPIRES_IN=3600`
+- `OAUTH2_AUTHORIZATION_URL`, `OAUTH2_TOKEN_URL`, `OAUTH2_USER_INFO_URL`
+- `OAUTH2_SCOPE=openid email profile`
+- `OAUTH2_CALLBACK_URL` (production URL)
+
+### Sensitive Values (Google Secret Manager)
+**Required secrets** - must be created before deployment:
+- `jwt-secret` - JWT signing key
+- `oauth2-client-id` - OAuth2 client ID
+- `oauth2-client-secret` - OAuth2 client secret
+- `allowed-emails` - Comma-separated list of allowed emails
+
+**Setup secrets before first deployment:**
 ```bash
-gcloud run services update mcp-timezone-server \
-  --region $GCLOUD_REGION \
-  --set-env-vars "NODE_ENV=production,LOG_LEVEL=info"
+# Enable Secret Manager API (first time only)
+gcloud services enable secretmanager.googleapis.com
+
+# Create secrets (see docs/SECRETS_SETUP.md for complete instructions)
+echo -n "$(openssl rand -hex 32)" | gcloud secrets create jwt-secret --data-file=-
+echo -n "YOUR_CLIENT_ID" | gcloud secrets create oauth2-client-id --data-file=-
+echo -n "YOUR_CLIENT_SECRET" | gcloud secrets create oauth2-client-secret --data-file=-
+echo -n "user@example.com" | gcloud secrets create allowed-emails --data-file=-
+
+# Grant Cloud Run access to secrets
+PROJECT_NUMBER=$(gcloud projects describe $GCLOUD_PROJECT_ID --format="value(projectNumber)")
+for secret in jwt-secret oauth2-client-id oauth2-client-secret allowed-emails; do
+  gcloud secrets add-iam-policy-binding $secret \
+    --member="serviceAccount:${PROJECT_NUMBER}-compute@developer.gserviceaccount.com" \
+    --role="roles/secretmanager.secretAccessor"
+done
 ```
+
+**Update secrets:**
+```bash
+echo -n "NEW_VALUE" | gcloud secrets versions add SECRET_NAME --data-file=-
+# Then redeploy: pnpm deploy
+```
+
+**For complete documentation**, see [SECRETS_SETUP.md](./SECRETS_SETUP.md)
 
 ## Monitoring and Logs
 
@@ -626,7 +665,7 @@ This deployment guide incorporates real-world fixes and best practices learned d
 - Use multi-stage Docker builds to keep production image small
 - Install all dependencies in builder stage
 - Install only production dependencies (`--prod`) in runtime stage
-- `reflect-metadata` and other TypeScript decorators must be in `dependencies`, not `devDependencies`
+- Ensure all runtime dependencies (like NestJS packages, passport, etc.) are in `dependencies`, not `devDependencies`
 
 ### 8. **Debugging Failed Deployments**
 ```bash

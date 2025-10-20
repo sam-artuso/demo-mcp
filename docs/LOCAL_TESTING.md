@@ -57,3 +57,50 @@ pnpm run mcp-inspector:http
 The inspector will automatically open your browser to `http://localhost:6274`.
 
 Click "Connect" and, upon successful connection, "List Tools".
+
+---
+
+## Testing with Swagger UI
+
+Swagger UI provides interactive API documentation where you can test all REST endpoints.
+
+### 1. Start the server
+
+```bash
+pnpm dev
+```
+
+### 2. Access Swagger UI
+
+Open your browser to `http://localhost:3000/api`
+
+Or use the shortcut:
+```bash
+pnpm swagger
+```
+
+### 3. Authenticate
+
+**Get JWT token:**
+
+Click the "Log in" button in the Swagger UI topbar, or manually visit `http://localhost:3000/auth/login` in your browser.
+
+1. Complete the OAuth2 authentication flow with your provider
+2. Copy the JWT token displayed on the success page
+
+**Set token in Swagger UI:**
+
+1. Click the "Authorize" button (lock icon) at the top right of Swagger UI
+2. In the "bearerAuth" section, enter: `Bearer YOUR_JWT_TOKEN`
+3. Click "Authorize", then "Close"
+
+### 4. Test endpoints
+
+Now you can test any protected endpoint:
+
+1. Expand an endpoint (e.g., `GET /timezone/regions`)
+2. Click "Try it out"
+3. Click "Execute"
+4. View the response
+
+**Note:** The `/health` endpoint doesn't require authentication and can be tested without a token.

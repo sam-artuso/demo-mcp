@@ -23,7 +23,7 @@ vitest.config.mts
 # Environment variables
 .env
 .env.*
-!.env.example
+!example.env
 
 # Documentation
 README.md
@@ -47,9 +47,6 @@ Thumbs.db
 .prettierrc
 .prettierignore
 eslint.config.mjs
-
-# MCP config (local development)
-mcp-config.json
 
 # Other
 .cache/

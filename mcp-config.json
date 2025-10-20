@@ -1,9 +1,0 @@
-{
-  "mcpServers": {
-    "timezone": {
-      "command": "node",
-      "args": ["dist/src/mcp-main.js"],
-      "description": "Timezone MCP server for getting current time in any timezone with ISO 8601 formats"
-    }
-  }
-}
