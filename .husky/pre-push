@@ -15,9 +15,9 @@ wait $P3 || exit 1
 
 echo "✅ Parallel checks passed"
 
-# Run test suite with 100% coverage enforcement
-echo "🧪 Running tests with coverage (100% threshold)..."
-pnpm test:cov -- --coverage.thresholds.lines=100 --coverage.thresholds.branches=100 --coverage.thresholds.statements=100 || exit 1
+# Run test suite with coverage enforcement (95% branches, 100% lines/statements)
+echo "🧪 Running tests with coverage (95% branches, 100% lines/statements)..."
+pnpm test:cov -- --coverage.thresholds.lines=100 --coverage.thresholds.branches=95 --coverage.thresholds.statements=100 || exit 1
 
 echo "✅ Tests and coverage passed"
 

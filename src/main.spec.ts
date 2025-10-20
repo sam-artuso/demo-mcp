@@ -72,6 +72,7 @@ describe('main.ts bootstrap', () => {
 
   it('should bootstrap in HTTP mode when MCP_TRANSPORT is not stdio', async () => {
     delete process.env.MCP_TRANSPORT
+    delete process.env.PORT // Ensure PORT fallback is tested
 
     vi.mocked(NestFactory.create).mockResolvedValue(mockApp)
 
@@ -119,5 +120,32 @@ describe('main.ts bootstrap', () => {
 
     // Verify DocumentBuilder was instantiated and configured
     expect(DocumentBuilder).toHaveBeenCalled()
+  })
+
+  it('should default to development mode when NODE_ENV is not set', async () => {
+    delete process.env.NODE_ENV
+    delete process.env.MCP_TRANSPORT
+
+    vi.mocked(NestFactory.create).mockResolvedValue(mockApp)
+
+    const { bootstrap } = await import('./main.test-helper')
+    await bootstrap()
+
+    // Verify Swagger is configured (only happens in development)
+    expect(DocumentBuilder).toHaveBeenCalled()
+  })
+
+  it('should not configure Swagger in production mode', async () => {
+    process.env.NODE_ENV = 'production'
+    delete process.env.MCP_TRANSPORT
+
+    vi.mocked(NestFactory.create).mockResolvedValue(mockApp)
+    vi.clearAllMocks() // Clear previous DocumentBuilder calls
+
+    const { bootstrap } = await import('./main.test-helper')
+    await bootstrap()
+
+    // Verify Swagger is NOT configured in production
+    expect(DocumentBuilder).not.toHaveBeenCalled()
   })
 })
