@@ -35,11 +35,23 @@ describe('EmailAllowlistGuard', () => {
         },
       }
 
-      const context: Partial<ExecutionContext> = {
-        switchToHttp: () => ({
-          getRequest: () => mockRequest,
-        }),
+      // Mock ExecutionContext for guard testing
+      const getRequestMock = <T = unknown>(): T => mockRequest as T
+      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+      const getResponseMock = <T = unknown>(): T => ({}) as T
+      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+      const getNextMock = <T = unknown>(): T => ({}) as T
+
+      const httpArgumentsHost = {
+        getRequest: getRequestMock,
+        getResponse: getResponseMock,
+        getNext: getNextMock,
       }
+
+      const context: Partial<ExecutionContext> = {
+        switchToHttp: () => httpArgumentsHost,
+      }
+
       mockContext = context as ExecutionContext
     })
 
