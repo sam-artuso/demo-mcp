@@ -10,8 +10,11 @@ describe('Timezone API (e2e)', () => {
   let service: TimezoneService
 
   beforeAll(async () => {
+    // Set NODE_ENV to development so controller gets registered
+    process.env.NODE_ENV = 'development'
+
     const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [TimezoneModule],
+      imports: [TimezoneModule.forRoot()],
     }).compile()
 
     app = moduleFixture.createNestApplication()
@@ -95,12 +98,14 @@ describe('Timezone API (e2e)', () => {
   })
 
   describe('Module Integration', () => {
-    it('should have TimezoneController', () => {
+    it('should have TimezoneController in development mode', () => {
+      // Controller is only registered when NODE_ENV=development
       const controller = app.get(TimezoneController)
       expect(controller).toBeDefined()
     })
 
     it('should have TimezoneService', () => {
+      // Service is always available (needed by MCP tools)
       expect(service).toBeDefined()
     })
   })

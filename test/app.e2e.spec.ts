@@ -2,16 +2,24 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest'
 import { Test, TestingModule } from '@nestjs/testing'
 import { INestApplication } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
-import { AppModule } from '../src/app/app.module'
+import { createMockConfigService, setupTestEnvironment } from './test-config.helper'
 import { AppController } from '../src/app/app.controller'
 import { AppService } from '../src/app/app.service'
-import { createMockConfigService } from './test-config.helper'
 
 describe('AppController (e2e)', () => {
   let app: INestApplication
 
   beforeAll(async () => {
     try {
+      // Set up environment variables BEFORE importing AppModule
+      // This ensures McpAuthModule.forRoot() and TimezoneModule.forRoot() have correct env vars
+      setupTestEnvironment()
+
+      // Dynamic import to ensure setupTestEnvironment() runs first
+      // (top-level imports are hoisted and run before module-level code)
+      // Only AppModule needs dynamic import as it triggers forRoot() calls
+      const { AppModule } = await import('../src/app/app.module')
+
       const moduleFixture: TestingModule = await Test.createTestingModule({
         imports: [AppModule],
       })

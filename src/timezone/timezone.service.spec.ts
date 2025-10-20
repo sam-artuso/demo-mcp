@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { describe, it, expect, beforeEach } from 'vitest'
 import { TimezoneService } from './timezone.service'
 
 describe('TimezoneService', () => {
@@ -150,15 +150,14 @@ describe('TimezoneService', () => {
       // Spy on Intl.DateTimeFormat to simulate missing timeZoneName
       const originalDateTimeFormat = Intl.DateTimeFormat
 
-      // Create a mock that returns formatToParts without timeZoneName on second call
+      // Create a mock constructor that returns formatToParts without timeZoneName on second call
       let callCount = 0
-      const mockDateTimeFormat = vi
-        .fn()
-        .mockImplementation((locale: string, options?: Intl.DateTimeFormatOptions) => {
+      class MockDateTimeFormat {
+        constructor(locale?: string | string[], options?: Intl.DateTimeFormatOptions) {
           callCount++
           if (callCount === 2 && options?.timeZoneName === 'longOffset') {
             // Second call (offset formatter) - return parts without timeZoneName
-            return {
+            const mockFormatter: Partial<Intl.DateTimeFormat> = {
               formatToParts: () => [
                 { type: 'month', value: '10' },
                 { type: 'literal', value: '/' },
@@ -168,12 +167,14 @@ describe('TimezoneService', () => {
                 // No timeZoneName part
               ],
             }
+            return mockFormatter as Intl.DateTimeFormat
           }
           // First call (local formatter) - use real implementation
           return new originalDateTimeFormat(locale, options)
-        })
+        }
+      }
 
-      globalThis.Intl.DateTimeFormat = mockDateTimeFormat as unknown as typeof Intl.DateTimeFormat
+      globalThis.Intl.DateTimeFormat = MockDateTimeFormat as typeof Intl.DateTimeFormat
 
       const result = service.getTimeInTimezone('America/New_York')
 

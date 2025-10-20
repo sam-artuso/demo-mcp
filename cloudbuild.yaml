@@ -61,10 +61,15 @@ steps:
       - '300'
       # Environment variables (non-sensitive)
       - '--set-env-vars'
-      - 'MCP_TRANSPORT=http,JWT_EXPIRES_IN=3600,OAUTH2_AUTHORIZATION_URL=https://accounts.google.com/o/oauth2/v2/auth,OAUTH2_TOKEN_URL=https://oauth2.googleapis.com/token,OAUTH2_USER_INFO_URL=https://www.googleapis.com/oauth2/v3/userinfo,OAUTH2_SCOPE=openid email profile,OAUTH2_CALLBACK_URL=https://mcp-timezone-server-3merqrrryq-nw.a.run.app/auth/callback'
+      - 'NODE_ENV=production,MCP_TRANSPORT=http,JWT_EXPIRES_IN=3600,MCP_AUTH_SERVER_URL=https://mcp-timezone-server-3merqrrryq-nw.a.run.app'
       # Secrets from Google Secret Manager
+      # Note: Secrets need to be created/updated in Secret Manager:
+      # - mcp-auth-client-id (Google OAuth client ID)
+      # - mcp-auth-client-secret (Google OAuth client secret)
+      # - mcp-auth-jwt-secret (JWT signing secret)
+      # - allowed-emails (comma-separated list)
       - '--update-secrets'
-      - 'JWT_SECRET=jwt-secret:latest,OAUTH2_CLIENT_ID=oauth2-client-id:latest,OAUTH2_CLIENT_SECRET=oauth2-client-secret:latest,ALLOWED_EMAILS=allowed-emails:latest'
+      - 'MCP_AUTH_CLIENT_ID=mcp-auth-client-id:latest,MCP_AUTH_CLIENT_SECRET=mcp-auth-client-secret:latest,MCP_AUTH_JWT_SECRET=mcp-auth-jwt-secret:latest,ALLOWED_EMAILS=allowed-emails:latest'
 
 images:
   - 'europe-west2-docker.pkg.dev/$PROJECT_ID/mcp-docker-repo/mcp-timezone-server:$BUILD_ID'

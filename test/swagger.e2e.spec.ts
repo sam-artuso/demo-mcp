@@ -3,8 +3,7 @@ import { Test, TestingModule } from '@nestjs/testing'
 import { INestApplication } from '@nestjs/common'
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger'
 import { ConfigService } from '@nestjs/config'
-import { AppModule } from '../src/app/app.module'
-import { createMockConfigService } from './test-config.helper'
+import { createMockConfigService, setupTestEnvironment } from './test-config.helper'
 
 describe('Swagger/OpenAPI (e2e)', () => {
   let app: INestApplication
@@ -13,6 +12,14 @@ describe('Swagger/OpenAPI (e2e)', () => {
 
   beforeAll(async () => {
     try {
+      // Set up environment variables BEFORE importing AppModule
+      // This ensures McpAuthModule.forRoot() and TimezoneModule.forRoot() have correct env vars
+      setupTestEnvironment()
+
+      // Dynamic import to ensure setupTestEnvironment() runs first
+      // (top-level imports are hoisted and run before module-level code)
+      const { AppModule } = await import('../src/app/app.module')
+
       const moduleFixture: TestingModule = await Test.createTestingModule({
         imports: [AppModule],
       })
@@ -22,17 +29,20 @@ describe('Swagger/OpenAPI (e2e)', () => {
 
       app = moduleFixture.createNestApplication()
 
-      // Setup Swagger the same way as in main.ts
+      // Setup Swagger the same way as in main.test-helper.ts (development mode)
       const config = new DocumentBuilder()
-        .setTitle('Timezone MCP Server API')
+        .setTitle('Timezone MCP Server API - Development')
         .setDescription(
-          'MCP (Model Context Protocol) server for timezone operations that LLMs like ChatGPT or Claude can call. ' +
-            'Provides endpoints to get available regions, cities, and current time in any timezone with ISO 8601 formatted timestamps.',
+          'MCP (Model Context Protocol) server for timezone operations. ' +
+            '\n\n**Development Mode**: This REST API is only available when NODE_ENV=development. ' +
+            'It provides unauthenticated endpoints for testing and development. ' +
+            '\n\n**Production Mode**: Only the MCP endpoint at /mcp is available, protected by OAuth authentication. ' +
+            '\n\nProvides endpoints to get available regions, cities, and current time in any timezone with ISO 8601 formatted timestamps.',
         )
         .setVersion('1.0')
-        .addServer('http://localhost:3000', 'Local development server')
+        .addServer('', 'Current server')
         .addTag('health', 'Health check endpoints')
-        .addTag('timezones', 'Timezone information endpoints')
+        .addTag('timezones', 'Timezone information endpoints (development only)')
         .build()
 
       swaggerDocument = SwaggerModule.createDocument(app, config)
@@ -57,16 +67,18 @@ describe('Swagger/OpenAPI (e2e)', () => {
 
   it('should have correct API info', () => {
     expect(swaggerDocument.info).toBeDefined()
-    expect(swaggerDocument.info.title).toBe('Timezone MCP Server API')
+    expect(swaggerDocument.info.title).toBe('Timezone MCP Server API - Development')
     expect(swaggerDocument.info.version).toBe('1.0')
     expect(swaggerDocument.info.description).toContain('MCP (Model Context Protocol)')
+    expect(swaggerDocument.info.description).toContain('Development Mode')
   })
 
   it('should have correct servers configuration', () => {
     expect(swaggerDocument.servers).toBeDefined()
     expect(Array.isArray(swaggerDocument.servers)).toBe(true)
     expect(swaggerDocument.servers.length).toBeGreaterThan(0)
-    expect(swaggerDocument.servers[0].url).toBe('http://localhost:3000')
+    // Empty string means relative URL (current server)
+    expect(swaggerDocument.servers[0].url).toBe('')
   })
 
   it('should have correct tags', () => {

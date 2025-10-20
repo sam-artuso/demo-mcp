@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { NestFactory } from '@nestjs/core'
 import { DocumentBuilder } from '@nestjs/swagger'
+import { setupTestEnvironment } from '../test/test-config.helper'
 
 // Mock dependencies
 vi.mock('@nestjs/core')
@@ -27,6 +28,9 @@ vi.mock('@nestjs/swagger', async (importOriginal) => {
     },
   }
 })
+
+// Set up test environment before running tests
+setupTestEnvironment()
 
 describe('main.ts bootstrap', () => {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

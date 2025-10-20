@@ -8,7 +8,7 @@ import { GetCurrentTimePrompt } from './prompts/get-current-time.prompt'
 import { CompareTimezonesPrompt } from './prompts/compare-timezones.prompt'
 
 @Module({
-  imports: [TimezoneModule],
+  imports: [TimezoneModule.forRoot()],
   providers: [
     GetRegionsTool,
     GetCitiesTool,
