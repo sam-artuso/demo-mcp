@@ -1,12 +1,11 @@
 import { Controller, Get, Param, BadRequestException } from '@nestjs/common'
-import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiBearerAuth } from '@nestjs/swagger'
+import { ApiTags, ApiOperation, ApiResponse, ApiParam } from '@nestjs/swagger'
 import { TimezoneService } from './timezone.service'
 import { RegionsResponseDto } from './dto/regions-response.dto'
 import { CitiesResponseDto } from './dto/cities-response.dto'
 import { TimezoneResponseDto } from './dto/timezone-response.dto'
 
 @ApiTags('timezones')
-@ApiBearerAuth()
 @Controller('timezones')
 export class TimezoneController {
   constructor(private readonly timezoneService: TimezoneService) {}
